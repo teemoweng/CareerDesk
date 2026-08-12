@@ -28,7 +28,7 @@
 
 1. 版本名为空时使用文件名；同名版本不能被新建请求静默覆盖。
 2. `binding=application` 必须提供有效岗位，通用版不能携带岗位 ID。
-3. 上传先进入后台任务，状态经过 queued、extracting、parsing、saving，最终 completed 或 failed。
+3. 当前上传执行实际发出 queued → extracting → parsing → completed/failed。`jobs.py` 的合法阶段和前端状态文案还声明了 saving，但当前 `api.py` 上传路径从 parsing 直接进入终态，并不会设置 saving；学习者不应把它当作当前可观察阶段。
 4. PDF/DOCX 由本地 MarkItDown 转为文本；`.md/.txt` 由 `agentmaker.load_file` 读取。
 5. 只有配置了 LLM 时才尝试语义标注；标注失败不能回滚已经确定性提取的全文。
 6. 更新保留原版本名和绑定，并通过快照比较避免晚到任务覆盖新内容或复活归档版本。
