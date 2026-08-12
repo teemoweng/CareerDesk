@@ -8,6 +8,7 @@ const mainUrl = new URL("../main.tsx", import.meta.url);
 const routeContentUrl = new URL("./RouteContent.tsx", import.meta.url);
 const routeErrorBoundaryUrl = new URL("./RouteErrorBoundary.tsx", import.meta.url);
 const routePathsUrl = new URL("./routePaths.ts", import.meta.url);
+const resourcesUrl = new URL("../i18n/resources.ts", import.meta.url);
 const sourceRootUrl = new URL("../", import.meta.url);
 const viteConfigUrl = new URL("../../vite.config.ts", import.meta.url);
 
@@ -19,12 +20,14 @@ const pageOwners = [
   ["questions", "QuestionsPage"],
   ["settings", "SettingsPage"],
   ["timeline", "TimelinePage"],
+  ["tutorial", "TutorialPage"],
 ];
 const lazyRouteFeatures = [
   ["grill", "GrillLabPage"],
   ["library", "LibraryPage"],
   ["settings", "SettingsPage"],
   ["timeline", "TimelinePage"],
+  ["tutorial", "TutorialPage"],
 ];
 
 async function assertMissing(url) {
@@ -167,7 +170,7 @@ test("the desktop shell leaves more horizontal room for the timeline board", asy
   assert.match(source, /window\.localStorage\.setItem\(SIDEBAR_COLLAPSED_KEY/);
 });
 
-test("only the four optional route groups are dynamically imported", async () => {
+test("only the five optional route groups are dynamically imported", async () => {
   const [appSource, routeContentSource, boundarySource, viteConfigSource] = await Promise.all([
     readFile(appUrl, "utf8"),
     readFile(routeContentUrl, "utf8"),
@@ -313,7 +316,7 @@ test("known route variants use one shell identity and a state-preserving replace
   assert.equal(
     declarationInitializer(appSourceFile, "mainWidth")
       .getText(appSourceFile).replace(/\s+/g, ""),
-    'effectivePathname===APP_ROUTE_PATHS.timeline?"max-w-[1760px]":effectivePathname===APP_ROUTE_PATHS.settings?"max-w-6xl":"max-w-5xl"',
+    'effectivePathname===APP_ROUTE_PATHS.timeline?"max-w-[1760px]":effectivePathname===APP_ROUTE_PATHS.tutorial?"max-w-[1440px]":effectivePathname===APP_ROUTE_PATHS.settings?"max-w-6xl":"max-w-5xl"',
   );
 
   const modelBanners = descendants(
@@ -324,7 +327,7 @@ test("known route variants use one shell identity and a state-preserving replace
   assert.equal(modelBanners.length, 1);
   assert.equal(
     jsxAttributeExpression(modelBanners[0], "hidden", appSourceFile),
-    "effectivePathname===APP_ROUTE_PATHS.settings",
+    "effectivePathname===APP_ROUTE_PATHS.settings||effectivePathname===APP_ROUTE_PATHS.tutorial",
   );
 
   const navigateCalls = descendants(
@@ -412,7 +415,7 @@ test("known route variants use one shell identity and a state-preserving replace
     ["effectivePathname"],
   );
 
-  const knownPathLiterals = new Set(["/", "/grill", "/timeline", "/questions", "/library", "/settings"]);
+  const knownPathLiterals = new Set(["/", "/grill", "/timeline", "/questions", "/library", "/settings", "/tutorial"]);
   for (const [url, source, kind] of [
     [appUrl, appSource, ts.ScriptKind.TSX],
     [routeContentUrl, routeContentSource, ts.ScriptKind.TSX],
@@ -432,6 +435,88 @@ test("known route variants use one shell identity and a state-preserving replace
     assert.equal(duplicatePaths.length, 0, `${url.pathname} must use APP_ROUTE_PATHS`);
   }
   assert.match(routePathsSource, /const APP_ROUTE_PATHS/);
+});
+
+test("tutorial navigation is a visibility-controlled group shared by desktop and mobile", async () => {
+  const [appSource, resourcesSource] = await Promise.all([
+    readFile(appUrl, "utf8"),
+    readFile(resourcesUrl, "utf8"),
+  ]);
+  const sourceFile = ts.createSourceFile(
+    appUrl.pathname,
+    appSource,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+
+  const tutorialNavigation = declarationInitializer(sourceFile, "NAV_TUTORIAL");
+  assert.ok(ts.isArrayLiteralExpression(tutorialNavigation));
+  assert.equal(tutorialNavigation.elements.length, 1);
+  assert.deepEqual(
+    objectPropertyExpressions(tutorialNavigation.elements[0], sourceFile),
+    {
+      to: "APP_ROUTE_PATHS.tutorial",
+      labelKey: '"shell.nav.productRebuild"',
+      icon: '"book"',
+    },
+  );
+
+  for (const forbiddenGroup of ["NAV_PRIMARY", "NAV_LAB", "NAV_MANAGEMENT"]) {
+    assert.doesNotMatch(
+      declarationInitializer(sourceFile, forbiddenGroup).getText(sourceFile),
+      /APP_ROUTE_PATHS\.tutorial|shell\.nav\.productRebuild/,
+      `${forbiddenGroup} must not own the tutorial entry`,
+    );
+  }
+
+  assert.equal(
+    declarationInitializer(sourceFile, "visibleTutorialNavigation")
+      .getText(sourceFile).replace(/\s+/g, ""),
+    "tutorialNavigationVisible?NAV_TUTORIAL:[]",
+  );
+
+  const tutorialMaps = descendants(
+    sourceFile,
+    (node) => ts.isCallExpression(node)
+      && ts.isPropertyAccessExpression(node.expression)
+      && node.expression.expression.getText(sourceFile) === "visibleTutorialNavigation"
+      && node.expression.name.text === "map",
+  );
+  assert.equal(tutorialMaps.length, 2, "desktop and mobile must map the same visible tutorial group");
+
+  const groupedDesktopNavigation = descendants(
+    sourceFile,
+    (node) => ts.isJsxOpeningElement(node)
+      && jsxTagName(node, sourceFile) === "nav",
+  ).filter((node) => {
+    const label = jsxAttributeExpression(node, "aria-label", sourceFile);
+    return [
+      't("shell.nav.lab")',
+      't("shell.nav.tutorial")',
+      't("shell.nav.management")',
+    ].includes(label);
+  });
+  assert.deepEqual(
+    groupedDesktopNavigation.map((node) => jsxAttributeExpression(node, "aria-label", sourceFile)),
+    [
+      't("shell.nav.lab")',
+      't("shell.nav.tutorial")',
+      't("shell.nav.management")',
+    ],
+    "desktop tutorial navigation must render after Lab and before Management",
+  );
+
+  assert.match(
+    appSource,
+    /subscribeToTutorialVisibility\(setTutorialNavigationVisible\)/,
+  );
+  assert.match(resourcesSource, /"shell\.nav\.tutorial": "教程"/);
+  assert.match(resourcesSource, /"shell\.nav\.productRebuild": "产品重构"/);
+  assert.match(resourcesSource, /"shell\.page\.tutorial\.hint": "从用户需求出发，沿真实源码重构完整 AI 产品"/);
+  assert.match(resourcesSource, /"shell\.nav\.tutorial": "Tutorial"/);
+  assert.match(resourcesSource, /"shell\.nav\.productRebuild": "Product rebuild"/);
+  assert.match(resourcesSource, /"shell\.page\.tutorial\.hint": "Rebuild the AI product from user needs through its real source code"/);
 });
 
 test("the stateful chat stays mounted exactly once outside route ownership", async () => {
@@ -566,7 +651,7 @@ test("optional routes have keyed loading and failure isolation", async () => {
   assert.equal(routesElements.length, 1);
   assert.equal(boundaries.length, 1);
   assert.equal(suspenseElements.length, 1);
-  assert.equal(routeElements.length, 7);
+  assert.equal(routeElements.length, 8);
   assert.equal(jsxAttributeExpression(boundaries[0], "key", sourceFile), "pathname");
   assert.equal(
     jsxAttributeExpression(suspenseElements[0], "fallback", sourceFile),
@@ -584,6 +669,7 @@ test("optional routes have keyed loading and failure isolation", async () => {
       "APP_ROUTE_PATHS.questions": "<Navigatereplaceto={`${APP_ROUTE_PATHS.grill}?view=questions`}/>",
       "APP_ROUTE_PATHS.library": "<LibraryPage/>",
       "APP_ROUTE_PATHS.settings": "<SettingsPage/>",
+      "APP_ROUTE_PATHS.tutorial": "<TutorialPage/>",
       "*": "<NotFoundPage/>",
     },
   );

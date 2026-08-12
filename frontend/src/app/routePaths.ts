@@ -7,6 +7,7 @@ export const APP_ROUTE_PATHS = {
   questions: "/questions",
   library: "/library",
   settings: "/settings",
+  tutorial: "/tutorial",
 } as const;
 
 export type AppRoutePath =

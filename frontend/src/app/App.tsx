@@ -10,16 +10,21 @@ import {
   grillNavigationIsVisible,
   subscribeToGrillVisibility,
 } from "../features/grill/grillVisibilityPreference";
+import {
+  subscribeToTutorialVisibility,
+  tutorialNavigationIsVisible,
+} from "../features/tutorial/tutorialVisibilityPreference";
 import { RouteContent } from "./RouteContent";
 import { APP_ROUTE_PATHS, canonicalKnownPathname } from "./routePaths";
 import { installLocaleSync } from "../i18n/localePreference";
 import { useT } from "../i18n/useT";
 
 
-type IconName = "chat" | "flame" | "board" | "folder" | "sliders";
+type IconName = "book" | "chat" | "flame" | "board" | "folder" | "sliders";
 
 function Icon({ name }: { name: IconName }) {
   const paths: Record<IconName, string> = {
+    book: "M3 3.5h4.2A1.8 1.8 0 0 1 9 5.3v9.2a2.4 2.4 0 0 0-2-1H3zM15 3.5h-4.2A1.8 1.8 0 0 0 9 5.3v9.2a2.4 2.4 0 0 1 2-1h4z",
     chat: "M14 3H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 12h1v2.5L8.2 12H14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14 3Z",
     flame: "M9 2.5c.4 2-.4 3.1-1.4 4.2C6.5 7.9 5.2 9 5.2 11a3.9 3.9 0 0 0 7.8.3c.1-1.8-.8-3.4-1.7-4.5-.3 1-.9 1.6-1.6 2-.2-2 .1-4.4-.7-6.3Z",
     board: "M3 3.5h3.4v9H3zM7.3 3.5h3.4v6H7.3zM11.6 3.5H15v11h-3.4z",
@@ -55,6 +60,9 @@ const NAV_PRIMARY: NavEntry[] = [
 const NAV_LAB: NavEntry[] = [
   { to: APP_ROUTE_PATHS.grill, labelKey: "shell.nav.grill", icon: "flame", badgeKey: "shell.experimental" },
 ];
+const NAV_TUTORIAL: NavEntry[] = [
+  { to: APP_ROUTE_PATHS.tutorial, labelKey: "shell.nav.productRebuild", icon: "book" },
+];
 const NAV_MANAGEMENT: NavEntry[] = [
   { to: APP_ROUTE_PATHS.library, labelKey: "shell.nav.library", icon: "folder" },
   { to: APP_ROUTE_PATHS.settings, labelKey: "shell.nav.settings", icon: "sliders" },
@@ -68,6 +76,7 @@ const PAGE_META: Record<string, { titleKey: string; hintKey: string; badgeKey?: 
   },
   [APP_ROUTE_PATHS.library]: { titleKey: "shell.nav.library", hintKey: "shell.page.library.hint" },
   [APP_ROUTE_PATHS.settings]: { titleKey: "shell.nav.settings", hintKey: "shell.page.settings.hint" },
+  [APP_ROUTE_PATHS.tutorial]: { titleKey: "shell.nav.productRebuild", hintKey: "shell.page.tutorial.hint" },
 };
 
 function Wordmark() {
@@ -219,6 +228,9 @@ export function App() {
   const [grillNavigationVisible, setGrillNavigationVisible] = useState(
     grillNavigationIsVisible,
   );
+  const [tutorialNavigationVisible, setTutorialNavigationVisible] = useState(
+    tutorialNavigationIsVisible,
+  );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialSidebarCollapsed);
   const canonicalPathname = canonicalKnownPathname(location.pathname);
   const effectivePathname = canonicalPathname ?? location.pathname;
@@ -228,10 +240,13 @@ export function App() {
   // Timeline uses the available width while focused routes retain readable line lengths.
   const mainWidth = effectivePathname === APP_ROUTE_PATHS.timeline
     ? "max-w-[1760px]"
+    : effectivePathname === APP_ROUTE_PATHS.tutorial
+      ? "max-w-[1440px]"
     : effectivePathname === APP_ROUTE_PATHS.settings
       ? "max-w-6xl"
       : "max-w-5xl";
   const visibleLabNavigation = grillNavigationVisible ? NAV_LAB : [];
+  const visibleTutorialNavigation = tutorialNavigationVisible ? NAV_TUTORIAL : [];
 
   useEffect(() => installSystemTimeZoneSync(), []);
   useEffect(() => installLocaleSync(), []);
@@ -281,6 +296,10 @@ export function App() {
 
   useEffect(
     () => subscribeToGrillVisibility(setGrillNavigationVisible),
+    [],
+  );
+  useEffect(
+    () => subscribeToTutorialVisibility(setTutorialNavigationVisible),
     [],
   );
 
@@ -344,6 +363,28 @@ export function App() {
                         {t(n.badgeKey)}
                       </span>
                     )}
+                  </NavLink>
+                ))}
+              </nav>
+            </>
+          )}
+          {visibleTutorialNavigation.length > 0 && (
+            <>
+              {sidebarCollapsed
+                ? <div className="mx-3.5 my-4 h-px bg-line-2" aria-hidden="true" />
+                : <div className="mb-1.5 mt-6 px-2.5"><span className="section-label">{t("shell.nav.tutorial")}</span></div>}
+              <nav aria-label={t("shell.nav.tutorial")} className={`flex flex-col ${sidebarCollapsed ? "gap-1" : "gap-0.5"}`}>
+                {visibleTutorialNavigation.map((n) => (
+                  <NavLink
+                    key={n.to}
+                    to={n.to}
+                    end={n.end}
+                    className={sideLink}
+                    aria-label={sidebarCollapsed ? t(n.labelKey) : undefined}
+                    title={sidebarCollapsed ? t(n.labelKey) : undefined}
+                  >
+                    <Icon name={n.icon} />
+                    {!sidebarCollapsed && <span className="min-w-0 truncate">{t(n.labelKey)}</span>}
                   </NavLink>
                 ))}
               </nav>
@@ -413,6 +454,16 @@ export function App() {
                 ))}
               </>
             )}
+            {visibleTutorialNavigation.length > 0 && (
+              <>
+                <span className="mx-0.5 h-4 w-px shrink-0 bg-line" />
+                {visibleTutorialNavigation.map((n) => (
+                  <NavLink key={n.to} to={n.to} end={n.end} className={topLink}>
+                    {t(n.labelKey)}
+                  </NavLink>
+                ))}
+              </>
+            )}
             <span className="mx-0.5 h-4 w-px shrink-0 bg-line" />
             {NAV_MANAGEMENT.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={topLink}>
@@ -426,7 +477,7 @@ export function App() {
       <div className={`min-w-0 flex-1 ${isTimelineRoute ? "md:min-h-0" : ""}`}>
         <main className={`mx-auto ${mainWidth} px-4 py-6 md:px-8 md:py-9 ${isTimelineRoute ? "md:flex md:h-full md:min-h-0 md:flex-col md:overflow-y-auto" : ""}`}>
           <StorageDisclosure hidden={effectivePathname === APP_ROUTE_PATHS.settings} />
-          <ModelSetupBanner hidden={effectivePathname === APP_ROUTE_PATHS.settings} />
+          <ModelSetupBanner hidden={effectivePathname === APP_ROUTE_PATHS.settings || effectivePathname === APP_ROUTE_PATHS.tutorial} />
           <MaintenanceBanner />
           {meta && effectivePathname !== APP_ROUTE_PATHS.settings && (
             <div className="mb-6">

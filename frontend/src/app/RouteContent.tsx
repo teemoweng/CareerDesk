@@ -16,6 +16,9 @@ const LibraryPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import("../features/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })),
 );
+const TutorialPage = lazy(() =>
+  import("../features/tutorial/TutorialPage").then((module) => ({ default: module.TutorialPage })),
+);
 
 function RouteLoadingState() {
   const l = useLocalizer();
@@ -59,6 +62,7 @@ export function RouteContent({ pathname }: { pathname: string }) {
           />
           <Route path={APP_ROUTE_PATHS.library} element={<LibraryPage />} />
           <Route path={APP_ROUTE_PATHS.settings} element={<SettingsPage />} />
+          <Route path={APP_ROUTE_PATHS.tutorial} element={<TutorialPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

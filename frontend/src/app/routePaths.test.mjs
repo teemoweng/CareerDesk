@@ -13,6 +13,7 @@ test("the route path allowlist is unique and canonical", () => {
     questions: "/questions",
     library: "/library",
     settings: "/settings",
+    tutorial: "/tutorial",
   });
   assert.equal(
     new Set(Object.values(APP_ROUTE_PATHS)).size,
@@ -36,6 +37,8 @@ test("known React Router path variants resolve to one canonical pathname", () =>
     ["/Settings", APP_ROUTE_PATHS.settings],
     ["/SeTTings///", APP_ROUTE_PATHS.settings],
     ["/%73ettings", APP_ROUTE_PATHS.settings],
+    ["/TUTORIAL", APP_ROUTE_PATHS.tutorial],
+    ["/tutorial/", APP_ROUTE_PATHS.tutorial],
   ]);
 
   for (const [pathname, expected] of cases) {
@@ -50,6 +53,7 @@ test("unknown and structurally different paths are never rewritten", () => {
     "/unknown/",
     "/settings-extra",
     "/settings/profile",
+    "/tutorial/unknown",
     "//settings",
     "/settings%2F",
     "/%2Fsettings",
