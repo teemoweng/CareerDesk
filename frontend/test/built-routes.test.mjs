@@ -104,7 +104,7 @@ test("the production graph defers five route groups and tutorial articles from t
 
   const completeGraphCode = chunks.map((chunk) => chunk.code).join("\n");
   const initialGraphCode = initialChunks.map((chunk) => chunk.code).join("\n");
-  for (const [fileName, articleText] of tutorialArticles) {
+  const articleChunks = tutorialArticles.map(([fileName, articleText]) => {
     const articlePath = resolve(frontendRoot, `src/features/tutorial/content/${fileName}`);
     const { chunk: articleChunk, moduleId } = ownedModule(
       chunks,
@@ -126,7 +126,8 @@ test("the production graph defers five route groups and tutorial articles from t
       !initialGraphCode.includes(articleText),
       `${fileName} article text leaked into the initial graph`,
     );
-  }
+    return articleChunk;
+  });
 
   const labChunk = ownerChunk(
     chunks,
@@ -145,8 +146,11 @@ test("the production graph defers five route groups and tutorial articles from t
   )?.[1];
   assert.equal(entrySource, entry.fileName);
 
-  for (const chunk of routeChunks) {
-    assert.ok(!html.includes(chunk.fileName), `${chunk.fileName} must not be preloaded`);
+  for (const chunk of new Set([...routeChunks, ...articleChunks])) {
+    assert.ok(
+      !html.includes(chunk.fileName),
+      `${chunk.fileName} must not be preloaded or prefetched by index.html`,
+    );
   }
 
   const initialGraphBytes = initialChunks.reduce(
