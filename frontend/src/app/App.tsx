@@ -489,7 +489,9 @@ export function App() {
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-ink-3">{t(meta.hintKey)}</p>
+              <p className={`mt-1 text-sm ${effectivePathname === APP_ROUTE_PATHS.tutorial ? "text-ink-2" : "text-ink-3"}`}>
+                {t(meta.hintKey)}
+              </p>
             </div>
           )}
           {/*

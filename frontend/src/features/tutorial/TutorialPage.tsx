@@ -122,7 +122,7 @@ export function TutorialPage() {
 
   return (
     <div className="tutorial-reader-surface min-w-0">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-line py-3 text-xs text-ink-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-line py-3 text-xs text-ink-2">
         <span>{l("教学性重构顺序，不代表原项目开发历史", "A teaching sequence, not the original development history")}</span>
         <span className="font-medium text-ink-2">{l("源码基线", "Source baseline")} 1.0.2</span>
       </div>
@@ -197,8 +197,8 @@ export function TutorialPage() {
                           const selected = chapter.slug === activeChapter?.slug;
                           return (
                             <li key={chapter.slug}>
-                              <a
-                                href={tutorialChapterHref(chapter.slug)}
+                              <Link
+                                to={tutorialChapterHref(chapter.slug)}
                                 aria-current={selected ? "page" : undefined}
                                 onClick={(event) => selectChapter(event, chapter.slug)}
                                 className={`group block min-w-0 rounded-lg border-l-2 px-2.5 py-2 transition-colors ${
@@ -215,7 +215,7 @@ export function TutorialPage() {
                                     {l(chapter.titleZh, chapter.titleEn)}
                                   </span>
                                 </span>
-                              </a>
+                              </Link>
                             </li>
                           );
                         })}
@@ -309,26 +309,26 @@ export function TutorialPage() {
               <nav aria-label={l("相邻教程章节", "Adjacent tutorial chapters")} className="mt-9 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
                 <div>
                   {previousChapter && (
-                    <a
-                      href={tutorialChapterHref(previousChapter.slug)}
+                    <Link
+                      to={tutorialChapterHref(previousChapter.slug)}
                       onClick={(event) => selectChapter(event, previousChapter.slug)}
                       className="block rounded-lg border border-line px-3 py-3 text-sm text-ink-2 transition-colors hover:border-line-strong hover:bg-panel-2 hover:text-ink"
                     >
                       <span className="block text-xs text-ink-3">{l("上一篇", "Previous")}</span>
                       <span className="mt-1 block font-medium">← {l(previousChapter.titleZh, previousChapter.titleEn)}</span>
-                    </a>
+                    </Link>
                   )}
                 </div>
                 <div>
                   {nextChapter && (
-                    <a
-                      href={tutorialChapterHref(nextChapter.slug)}
+                    <Link
+                      to={tutorialChapterHref(nextChapter.slug)}
                       onClick={(event) => selectChapter(event, nextChapter.slug)}
                       className="block rounded-lg border border-line px-3 py-3 text-left text-sm text-ink-2 transition-colors hover:border-line-strong hover:bg-panel-2 hover:text-ink sm:text-right"
                     >
                       <span className="block text-xs text-ink-3">{l("下一篇", "Next")}</span>
                       <span className="mt-1 block font-medium">{l(nextChapter.titleZh, nextChapter.titleEn)} →</span>
-                    </a>
+                    </Link>
                   )}
                 </div>
               </nav>

@@ -59,7 +59,7 @@ export function TutorialFlow({ steps }: { steps: readonly TutorialFlowStep[] }) 
             </p>
             <ul className="mt-1.5 space-y-1">
               {selectedStep.sourceRefs.map((sourceRef) => (
-                <li key={sourceRef} className="min-w-0 text-xs text-ink-3">
+                <li key={sourceRef} className="min-w-0 text-xs text-ink-2">
                   <code className="break-all font-mono">{sourceRef}</code>
                 </li>
               ))}
