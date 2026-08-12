@@ -60,3 +60,27 @@ The full suite then exposed two permitted seed hardcodings in `tutorialNavigatio
 ## Residual scope
 
 This task intentionally stops at the deterministic local MVP. Structured AI workflows, research, Agent orchestration, memory/RAG, interview learning, and desktop release remain in later content-plan phases.
+
+## Review fix round 1
+
+The first review found one important execution-boundary conflation and two catalog-evidence inaccuracies.
+
+Chapter 07 now separates three contracts throughout its PRD, implementation, testing, metrics, and PM takeaways:
+
+- Detail-page edits call the fine-grained `/api/timeline/applications/...` HTTP endpoints, then `repository/timeline.py` performs revision/fingerprint CAS and returns a new detail. This path does not create an `application_update` operation, show a trusted-immediate receipt, or provide general undo.
+- An explicit natural-language correction through the Agent calls the `update_application` tool in `manage_timeline.py`; `operations/update.py` records the persistent operation, and `TrustedImmediateOperationsPanel` loads its durable receipt and offers conditional undo when the projection and dependencies still match.
+- Delete, merge, and review undo remain separate high-risk preview/confirmation paths and are not evidence that every direct detail edit is undoable.
+
+The obsolete manual acceptance step “edit in detail, then immediately undo” was replaced by two distinct checks: direct edits must produce no generic receipt/undo, while Agent updates must produce a durable chat receipt and obey conditional undo.
+
+The workbook catalog card now states both real limits: parsing reads at most 1,000 data rows, retains/proposes at most 200 valid candidates, and counts the rest as skipped. The chapter 07 and 08 API flow nodes now cite `applications/api.py` for HTTP contracts; repository/parser evidence moved to their backend nodes.
+
+Two focused assertions were written first. RED result: 6 tests, 4 passed and 2 failed on the conflated chapter text and incorrect catalog node references/row wording. GREEN focused result: 6/6 passed.
+
+Fresh verification after the fixes:
+
+- Full frontend suite: 453/453 passed.
+- TypeScript: `npm run typecheck` passed.
+- Production build: 424 modules transformed; chapter 07 remained a deferred article chunk.
+- Production build tests: 6/6 passed.
+- `git diff --check`: passed before commit.

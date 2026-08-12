@@ -206,6 +206,57 @@ test("phase 1 registers the complete deterministic local MVP in learning order",
   ]);
 });
 
+test("application detail teaches direct page writes separately from Agent trusted operations", () => {
+  const markdown = readFileSync(
+    resolve(tutorialDirectory, "content", "07-application-detail.md"),
+    "utf8",
+  );
+
+  assert.match(markdown, /详情页直接编辑[^\n]*细粒度 HTTP[^\n]*repository/u);
+  assert.match(markdown, /不生成 `application_update` operation[^\n]*没有通用撤销/u);
+  assert.match(markdown, /Agent[^\n]*`manage_timeline`[^\n]*`operations\/update\.py`/u);
+  assert.match(markdown, /`TrustedImmediateOperationsPanel`[^\n]*持久回执[^\n]*条件撤销/u);
+  assert.doesNotMatch(markdown, /修改岗位后立即撤销/u);
+});
+
+test("detail and workbook flow cards expose the HTTP boundary and both workbook row limits", () => {
+  const detail = chaptersBySlug.get("07-application-detail");
+  const workbook = chaptersBySlug.get("08-workbook-import");
+  assert.ok(detail);
+  assert.ok(workbook);
+
+  const detailApi = detail.implementationFlow.find((step) => step.id === "api");
+  const detailBackend = detail.implementationFlow.find((step) => step.id === "backend");
+  const workbookUser = workbook.implementationFlow.find((step) => step.id === "user");
+  const workbookApi = workbook.implementationFlow.find((step) => step.id === "api");
+  const workbookBackend = workbook.implementationFlow.find((step) => step.id === "backend");
+  assert.ok(detailApi);
+  assert.ok(detailBackend);
+  assert.ok(workbookUser);
+  assert.ok(workbookApi);
+  assert.ok(workbookBackend);
+
+  assert.deepEqual(detailApi.sourceRefs, [
+    "backend/src/careerdesk/features/applications/api.py",
+  ]);
+  assert.equal(
+    detailBackend.sourceRefs.includes(
+      "backend/src/careerdesk/features/applications/repository/timeline.py",
+    ),
+    true,
+  );
+  assert.match(workbookUser.responsibilityZh, /读取最多 1000 条数据行/u);
+  assert.match(workbookUser.responsibilityZh, /最多保留 200 个岗位候选/u);
+  assert.match(workbookUser.responsibilityZh, /其余计入跳过/u);
+  assert.deepEqual(workbookApi.sourceRefs, [
+    "backend/src/careerdesk/features/applications/api.py",
+  ]);
+  assert.deepEqual(workbookBackend.sourceRefs, [
+    "backend/src/careerdesk/features/applications/workbook_intake.py",
+    "backend/src/careerdesk/features/applications/repository/intake.py",
+  ]);
+});
+
 test("every registered tutorial chapter has valid prerequisites and repository evidence", () => {
   for (const chapter of TUTORIAL_CHAPTERS) {
     assert.equal(

@@ -78,15 +78,19 @@ const APPLICATION_BOARD_SOURCE_REFS = Object.freeze([
 
 const APPLICATION_DETAIL_SOURCE_REFS = Object.freeze([
   "frontend/src/features/timeline/TimelinePage.tsx",
+  "frontend/src/features/operations/TrustedImmediateOperationsPanel.tsx",
+  "backend/src/careerdesk/features/applications/api.py",
   "backend/src/careerdesk/features/applications/service.py",
   "backend/src/careerdesk/features/applications/repository/timeline.py",
   "backend/src/careerdesk/features/applications/operations/update.py",
   "backend/src/careerdesk/features/applications/operations/delete.py",
   "backend/src/careerdesk/features/applications/operations/merge.py",
+  "backend/src/careerdesk/agentic/tools/manage_timeline.py",
 ]);
 
 const WORKBOOK_IMPORT_SOURCE_REFS = Object.freeze([
   "frontend/src/features/timeline/TimelineWorkbookImportDialog.tsx",
+  "backend/src/careerdesk/features/applications/api.py",
   "backend/src/careerdesk/features/applications/workbook_intake.py",
   "backend/src/careerdesk/features/applications/repository/intake.py",
   "backend/src/careerdesk/agentic/tools/manage_jobs.py",
@@ -540,8 +544,8 @@ export const TUTORIAL_CHAPTERS: readonly TutorialChapter[] = Object.freeze([
         id: "user",
         titleZh: "维护完整岗位档案",
         titleEn: "Maintain a complete role record",
-        responsibilityZh: "查看 JD、渠道、阶段、下一步、备注和历程，并执行编辑、合并、删除或撤销。",
-        responsibilityEn: "Review the JD, channel, stage, next action, notes, and history, then edit, merge, delete, or undo.",
+        responsibilityZh: "在详情页直接编辑资料和历程；删除、合并走确认预览。只有通过 Agent 完成的可信即时修改才带持久回执与条件撤销。",
+        responsibilityEn: "Edit profile and history directly in detail; delete and merge use confirmation previews. Only trusted immediate Agent updates carry durable receipts and conditional undo.",
         sourceRefs: Object.freeze(["frontend/src/features/timeline/TimelinePage.tsx"]),
       }),
       Object.freeze({
@@ -556,17 +560,18 @@ export const TUTORIAL_CHAPTERS: readonly TutorialChapter[] = Object.freeze([
         id: "api",
         titleZh: "细粒度命令",
         titleEn: "Fine-grained commands",
-        responsibilityZh: "资料、阶段、下一步、历程与删除分别拥有契约，避免一个模糊保存请求覆盖全部字段。",
-        responsibilityEn: "Profile, stage, next action, history, and deletion use separate contracts instead of one ambiguous save request.",
-        sourceRefs: Object.freeze(["backend/src/careerdesk/features/applications/repository/timeline.py"]),
+        responsibilityZh: "HTTP 层为资料、阶段、下一步、历程与可信操作分别定义契约，避免一个模糊保存请求覆盖全部字段。",
+        responsibilityEn: "The HTTP layer defines separate contracts for profile, stage, next action, history, and trusted operations instead of one ambiguous save request.",
+        sourceRefs: Object.freeze(["backend/src/careerdesk/features/applications/api.py"]),
       }),
       Object.freeze({
         id: "backend",
         titleZh: "事务、版本与可信操作",
         titleEn: "Transactions, revisions, and trusted operations",
-        responsibilityZh: "revision 与 fingerprint 阻止过期写入；删除和合并先冻结影响预览，再核对依赖后执行并保存回执。",
-        responsibilityEn: "Revisions and fingerprints reject stale writes; delete and merge freeze impact previews, recheck dependencies, and persist receipts.",
+        responsibilityZh: "详情页直改由 repository 做 revision/fingerprint CAS；Agent 修改由 operation 层保存回执；删除和合并另走冻结预览。",
+        responsibilityEn: "Repository CAS protects direct detail edits; the operation layer persists Agent-update receipts; delete and merge use separate frozen previews.",
         sourceRefs: Object.freeze([
+          "backend/src/careerdesk/features/applications/repository/timeline.py",
           "backend/src/careerdesk/features/applications/operations/update.py",
           "backend/src/careerdesk/features/applications/operations/delete.py",
           "backend/src/careerdesk/features/applications/operations/merge.py",
@@ -607,8 +612,8 @@ export const TUTORIAL_CHAPTERS: readonly TutorialChapter[] = Object.freeze([
         id: "user",
         titleZh: "上传或拖入表格",
         titleEn: "Upload or drop a workbook",
-        responsibilityZh: "使用模板上传最多 200 条岗位，先检查识别结果和跳过行，再决定保存或取消。",
-        responsibilityEn: "Upload up to 200 template rows, inspect recognized and skipped rows, then save or cancel.",
+        responsibilityZh: "工作簿读取最多 1000 条数据行，最多保留 200 个岗位候选，其余计入跳过；用户核对后再保存或取消。",
+        responsibilityEn: "Read up to 1,000 workbook data rows, retain at most 200 role candidates, count the remainder as skipped, then let the user save or cancel.",
         sourceRefs: Object.freeze(["frontend/src/features/timeline/TimelineWorkbookImportDialog.tsx"]),
       }),
       Object.freeze({
@@ -625,15 +630,18 @@ export const TUTORIAL_CHAPTERS: readonly TutorialChapter[] = Object.freeze([
         titleEn: "Deterministic file endpoint",
         responsibilityZh: "API 在临时文件中读取 xlsx/xls/csv/tsv，识别标准表头并返回 preview、unrecognized、empty 或 superseded。",
         responsibilityEn: "The API reads xlsx, xls, csv, or tsv through a temporary file, recognizes standard headers, and returns an explicit state.",
-        sourceRefs: Object.freeze(["backend/src/careerdesk/features/applications/workbook_intake.py"]),
+        sourceRefs: Object.freeze(["backend/src/careerdesk/features/applications/api.py"]),
       }),
       Object.freeze({
         id: "backend",
         titleZh: "冻结导入效果",
         titleEn: "Freeze import effects",
-        responsibilityZh: "repository 保存服务端 operation ID、来源行和依赖指纹；只有受信页面批准才原子写入岗位表。",
-        responsibilityEn: "The repository persists a server-issued operation ID, source rows, and dependency fingerprints; only trusted page approval writes atomically.",
-        sourceRefs: Object.freeze(["backend/src/careerdesk/features/applications/repository/intake.py"]),
+        responsibilityZh: "parser 有界读取并形成候选；repository 保存服务端 operation ID、来源行和依赖指纹，只有受信页面批准才原子写入岗位表。",
+        responsibilityEn: "The parser reads within bounds and forms candidates; the repository persists the server operation ID, source rows, and dependency fingerprints, and only trusted page approval writes atomically.",
+        sourceRefs: Object.freeze([
+          "backend/src/careerdesk/features/applications/workbook_intake.py",
+          "backend/src/careerdesk/features/applications/repository/intake.py",
+        ]),
       }),
       Object.freeze({
         id: "ai",
