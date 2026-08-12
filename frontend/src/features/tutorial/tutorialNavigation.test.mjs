@@ -9,7 +9,7 @@ import {
 } from "./tutorialNavigation.ts";
 import { TUTORIAL_PHASES } from "./tutorialPhases.ts";
 
-test("the seed catalog exposes the real platform chapters in learning order", () => {
+test("the catalog exposes the complete product-definition phase before the first implementation slice", () => {
   assert.deepEqual(
     TUTORIAL_CHAPTERS.map(({ slug, order, phaseId, dependencies }) => ({
       slug,
@@ -25,6 +25,24 @@ test("the seed catalog exposes the real platform chapters in learning order", ()
         dependencies: [],
       },
       {
+        slug: "01-user-problem",
+        order: 1,
+        phaseId: "phase-0",
+        dependencies: ["00-how-to-use"],
+      },
+      {
+        slug: "02-prd-mvp",
+        order: 2,
+        phaseId: "phase-0",
+        dependencies: ["01-user-problem"],
+      },
+      {
+        slug: "03-feature-map",
+        order: 3,
+        phaseId: "phase-0",
+        dependencies: ["02-prd-mvp"],
+      },
+      {
         slug: "09-resume-library",
         order: 9,
         phaseId: "phase-1",
@@ -34,6 +52,10 @@ test("the seed catalog exposes the real platform chapters in learning order", ()
   );
   assert.deepEqual(TUTORIAL_PHASES.map((phase) => phase.order), [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.equal(TUTORIAL_CHAPTERS.every((chapter) => chapter.sourceRefs.length > 0), true);
+  assert.deepEqual(
+    TUTORIAL_CHAPTERS.filter((chapter) => chapter.phaseId === "phase-0").map((chapter) => chapter.order),
+    [0, 1, 2, 3],
+  );
 });
 
 test("missing chapter selects the first chapter but an unknown slug stays invalid", () => {

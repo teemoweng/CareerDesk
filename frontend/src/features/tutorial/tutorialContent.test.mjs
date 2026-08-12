@@ -6,9 +6,12 @@ import {
   loadTutorialMarkdown,
 } from "./tutorialContent.ts";
 
-test("tutorial content exposes only chapters backed by literal Markdown loaders", () => {
+test("tutorial content exposes Phase 0 and the existing resume slice through literal Markdown loaders", () => {
   assert.deepEqual(TUTORIAL_CONTENT_SLUGS, [
     "00-how-to-use",
+    "01-user-problem",
+    "02-prd-mvp",
+    "03-feature-map",
     "09-resume-library",
   ]);
   assert.equal(Object.isFrozen(TUTORIAL_CONTENT_SLUGS), true);

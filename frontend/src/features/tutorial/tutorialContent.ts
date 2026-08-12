@@ -1,5 +1,8 @@
 const CONTENT_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   "00-how-to-use": () => import("./content/00-how-to-use.md?raw"),
+  "01-user-problem": () => import("./content/01-user-problem.md?raw"),
+  "02-prd-mvp": () => import("./content/02-prd-mvp.md?raw"),
+  "03-feature-map": () => import("./content/03-feature-map.md?raw"),
   "09-resume-library": () => import("./content/09-resume-library.md?raw"),
 };
 
