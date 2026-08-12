@@ -8,7 +8,7 @@
 
 求职者往往同时维护通用简历和针对具体岗位的版本。只保存文件名不够：面试准备、问题生成和后续查询需要可读取的正文；但文件格式、扫描件、重复版本、后台处理失败和模型不可用都会影响结果。
 
-简历库要解决的是“把一份用户控制的文件，变成可核对、可更新、可绑定、可追踪的版本化文本资产”，而不是单纯做一次 AI 简历分析。
+简历库要解决的是“把一份用户控制的文件，变成可核对、可更新、可绑定、可追踪的版本化文本资产”，而不是单纯做一次 AI 简历分析。它建立在第 05 章的本地数据底座之上：上传文件是受管理的本机资产，SQLite 中的校正版全文、版本与绑定才是后续功能读取的权威记录。
 
 ## 2. PRD 重构
 
@@ -165,4 +165,5 @@ AI 边界测试应覆盖：岗位族枚举、知识点数量和长度、无效�
 - `backend/src/careerdesk/features/resumes/ai_models.py`：岗位族和知识点输出约束。
 - `backend/src/careerdesk/features/resumes/policy.py`：全文、片段和分析投影的确定性限制。
 - `backend/src/careerdesk/features/resumes/repository.py`：内容哈希、绑定、标注状态、更新比较交换和归档持久化。
+- `backend/src/careerdesk/platform/storage/uploads.py`：随机安全文件名、单文件/个人总额度、分块写入和失败清理。
 - `backend/tests/test_resume_ai_boundary.py`、`backend/tests/test_resume_ai_models.py`：模型输出与失败降级边界。

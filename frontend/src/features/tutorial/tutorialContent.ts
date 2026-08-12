@@ -3,6 +3,11 @@ const CONTENT_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   "01-user-problem": () => import("./content/01-user-problem.md?raw"),
   "02-prd-mvp": () => import("./content/02-prd-mvp.md?raw"),
   "03-feature-map": () => import("./content/03-feature-map.md?raw"),
+  "04-app-shell": () => import("./content/04-app-shell.md?raw"),
+  "05-local-data-foundation": () => import("./content/05-local-data-foundation.md?raw"),
+  "06-application-board": () => import("./content/06-application-board.md?raw"),
+  "07-application-detail": () => import("./content/07-application-detail.md?raw"),
+  "08-workbook-import": () => import("./content/08-workbook-import.md?raw"),
   "09-resume-library": () => import("./content/09-resume-library.md?raw"),
 };
 

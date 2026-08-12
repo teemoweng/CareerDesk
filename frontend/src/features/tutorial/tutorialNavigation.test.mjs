@@ -9,7 +9,7 @@ import {
 } from "./tutorialNavigation.ts";
 import { TUTORIAL_PHASES } from "./tutorialPhases.ts";
 
-test("the catalog exposes the complete product-definition phase before the first implementation slice", () => {
+test("the catalog exposes product definition followed by the complete deterministic local MVP", () => {
   assert.deepEqual(
     TUTORIAL_CHAPTERS.map(({ slug, order, phaseId, dependencies }) => ({
       slug,
@@ -43,10 +43,40 @@ test("the catalog exposes the complete product-definition phase before the first
         dependencies: ["02-prd-mvp"],
       },
       {
+        slug: "04-app-shell",
+        order: 4,
+        phaseId: "phase-1",
+        dependencies: ["03-feature-map"],
+      },
+      {
+        slug: "05-local-data-foundation",
+        order: 5,
+        phaseId: "phase-1",
+        dependencies: ["04-app-shell"],
+      },
+      {
+        slug: "06-application-board",
+        order: 6,
+        phaseId: "phase-1",
+        dependencies: ["05-local-data-foundation"],
+      },
+      {
+        slug: "07-application-detail",
+        order: 7,
+        phaseId: "phase-1",
+        dependencies: ["06-application-board"],
+      },
+      {
+        slug: "08-workbook-import",
+        order: 8,
+        phaseId: "phase-1",
+        dependencies: ["07-application-detail"],
+      },
+      {
         slug: "09-resume-library",
         order: 9,
         phaseId: "phase-1",
-        dependencies: ["00-how-to-use"],
+        dependencies: ["05-local-data-foundation"],
       },
     ],
   );

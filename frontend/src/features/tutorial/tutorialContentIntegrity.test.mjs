@@ -187,6 +187,25 @@ test("registered tutorial chapters and literal content loaders stay in exact agr
   );
 });
 
+test("phase 1 registers the complete deterministic local MVP in learning order", () => {
+  const phaseOne = TUTORIAL_CHAPTERS
+    .filter((chapter) => chapter.phaseId === "phase-1")
+    .map((chapter) => ({
+      slug: chapter.slug,
+      order: chapter.order,
+      dependencies: [...chapter.dependencies],
+    }));
+
+  assert.deepEqual(phaseOne, [
+    { slug: "04-app-shell", order: 4, dependencies: ["03-feature-map"] },
+    { slug: "05-local-data-foundation", order: 5, dependencies: ["04-app-shell"] },
+    { slug: "06-application-board", order: 6, dependencies: ["05-local-data-foundation"] },
+    { slug: "07-application-detail", order: 7, dependencies: ["06-application-board"] },
+    { slug: "08-workbook-import", order: 8, dependencies: ["07-application-detail"] },
+    { slug: "09-resume-library", order: 9, dependencies: ["05-local-data-foundation"] },
+  ]);
+});
+
 test("every registered tutorial chapter has valid prerequisites and repository evidence", () => {
   for (const chapter of TUTORIAL_CHAPTERS) {
     assert.equal(
