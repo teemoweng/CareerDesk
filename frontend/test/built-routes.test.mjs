@@ -14,6 +14,12 @@ const routePages = [
   ["library", "LibraryPage"],
   ["settings", "SettingsPage"],
   ["timeline", "TimelinePage"],
+  ["tutorial", "TutorialPage"],
+];
+
+const tutorialArticles = [
+  ["00-how-to-use.md", "从一个用户问题出发，沿着前端、API、后端、数据与 AI 的真实边界"],
+  ["09-resume-library.md", "把一份用户控制的文件，变成可核对、可更新、可绑定、可追踪的版本化文本资产"],
 ];
 
 function normalizedModuleId(moduleId) {
@@ -41,7 +47,7 @@ function staticClosure(entry, chunksByFileName) {
   return files;
 }
 
-test("the production graph defers four route groups while keeping Chat in the initial graph", async (context) => {
+test("the production graph defers five route groups and tutorial articles from the initial graph", async (context) => {
   const result = await build({
     logLevel: "silent",
     build: { write: false, manifest: false },
@@ -78,6 +84,22 @@ test("the production graph defers four route groups while keeping Chat in the in
     return chunk;
   });
   assert.equal(new Set(routeChunks.map((chunk) => chunk.fileName)).size, routePages.length);
+
+  const initialGraphCode = initialChunks.map((chunk) => chunk.code).join("\n");
+  for (const [fileName, articleText] of tutorialArticles) {
+    const articleChunk = ownerChunk(
+      chunks,
+      resolve(frontendRoot, `src/features/tutorial/content/${fileName}`),
+    );
+    assert.ok(
+      !initialFiles.has(articleChunk.fileName),
+      `${fileName} leaked into the initial graph`,
+    );
+    assert.ok(
+      !initialGraphCode.includes(articleText),
+      `${fileName} article text leaked into the initial graph`,
+    );
+  }
 
   const labChunk = ownerChunk(
     chunks,
@@ -116,6 +138,6 @@ test("the production graph defers four route groups while keeping Chat in the in
   );
   context.diagnostic(
     `initial JS graph: ${initialGraphBytes} B (${((1 - ratio) * 100).toFixed(2)}% smaller); `
-    + `four deferred route groups: ${deferredRouteBytes} B`,
+    + `five deferred route groups: ${deferredRouteBytes} B`,
   );
 });
