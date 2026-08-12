@@ -58,6 +58,31 @@ test("the catalog exposes the complete product-definition phase before the first
   );
 });
 
+test("the feature map presents branch-specific AI inputs with complete implementation evidence", () => {
+  const chapter = TUTORIAL_CHAPTERS.find(({ slug }) => slug === "03-feature-map");
+  assert.ok(chapter);
+
+  const aiStep = chapter.implementationFlow.find(({ id }) => id === "ai");
+  assert.ok(aiStep);
+  assert.match(aiStep.responsibilityZh, /调研不依赖简历/u);
+  assert.match(aiStep.responsibilityZh, /Agent 核心工具不依赖准备产物/u);
+  assert.match(aiStep.responsibilityZh, /研究快照与对话历史只在可用时复用/u);
+  assert.doesNotMatch(aiStep.responsibilityZh, /依赖前置的模型设置、结构化岗位简历/u);
+
+  const expectedSourceRefs = [
+    "frontend/src/app/routePaths.ts",
+    "backend/src/careerdesk/bootstrap/app.py",
+    "backend/src/careerdesk/platform/database/schema.py",
+    "backend/src/careerdesk/features/research/service.py",
+    "backend/src/careerdesk/orchestration/application_prep/adaptation_workflow.py",
+    "backend/src/careerdesk/orchestration/interview_generation/workflow.py",
+    "backend/src/careerdesk/agentic/agents/career_assistant/factory.py",
+    "backend/src/careerdesk/agentic/agents/career_assistant/toolset.py",
+  ];
+  assert.deepEqual(chapter.sourceRefs, expectedSourceRefs);
+  assert.deepEqual(aiStep.sourceRefs, expectedSourceRefs);
+});
+
 test("missing chapter selects the first chapter but an unknown slug stays invalid", () => {
   const defaultResult = resolveTutorialChapter(null, TUTORIAL_CHAPTERS);
   assert.equal(defaultResult.kind, "default");

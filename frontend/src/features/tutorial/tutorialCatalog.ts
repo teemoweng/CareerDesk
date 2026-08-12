@@ -46,6 +46,11 @@ const FEATURE_MAP_SOURCE_REFS = Object.freeze([
   "frontend/src/app/routePaths.ts",
   "backend/src/careerdesk/bootstrap/app.py",
   "backend/src/careerdesk/platform/database/schema.py",
+  "backend/src/careerdesk/features/research/service.py",
+  "backend/src/careerdesk/orchestration/application_prep/adaptation_workflow.py",
+  "backend/src/careerdesk/orchestration/interview_generation/workflow.py",
+  "backend/src/careerdesk/agentic/agents/career_assistant/factory.py",
+  "backend/src/careerdesk/agentic/agents/career_assistant/toolset.py",
 ]);
 
 const RESUME_LIBRARY_SOURCE_REFS = Object.freeze([
@@ -276,10 +281,10 @@ export const TUTORIAL_CHAPTERS: readonly TutorialChapter[] = Object.freeze([
       }),
       Object.freeze({
         id: "ai",
-        titleZh: "建立在可信上下文之上",
-        titleEn: "Built on trustworthy context",
-        responsibilityZh: "AI 工作流、Agent 与检索依赖前置的模型设置、结构化岗位简历和持久化状态，而不是替代这些底座。",
-        responsibilityEn: "AI workflows, the Agent, and retrieval depend on model settings, structured roles and resumes, and persistent state rather than replacing them.",
+        titleZh: "分支输入与按需复用",
+        titleEn: "Branch inputs and optional reuse",
+        responsibilityZh: "各 AI 分支独立校验硬输入：调研不依赖简历，其硬输入是公司与岗位；适配与定制题集用 JD 和绑定简历，基础题集用简历；Agent 核心工具不依赖准备产物，研究快照与对话历史只在可用时复用。",
+        responsibilityEn: "Each AI branch validates its own hard inputs: research uses a company and role without a resume; adaptation and custom questions use a JD and bound resume; basic questions use a resume. Core Agent tools need no prep artifacts, while research snapshots and conversation history are reused only when available.",
         sourceRefs: FEATURE_MAP_SOURCE_REFS,
       }),
     ]),
