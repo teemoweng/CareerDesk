@@ -116,6 +116,61 @@ body {
 
 .tabular-nums { font-feature-settings: "tnum"; }
 
+/* The tutorial has one visual signature: a quiet development spine connecting phases. */
+.tutorial-reader-grid {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+  align-items: start;
+  justify-content: center;
+}
+
+.tutorial-roadmap {
+  max-height: min(30rem, calc(100vh - 3rem));
+  overflow-y: auto;
+}
+
+.tutorial-roadmap-spine {
+  position: relative;
+}
+
+.tutorial-roadmap-spine::before {
+  position: absolute;
+  top: 0.625rem;
+  bottom: 0.625rem;
+  left: 0.4375rem;
+  width: 1px;
+  background: var(--line-strong);
+  content: "";
+  pointer-events: none;
+}
+
+.tutorial-reader-body .tutorial-article > h1:first-child {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .tutorial-reader-grid {
+    grid-template-columns: minmax(15rem, 18rem) minmax(0, 52rem);
+    gap: 2rem;
+  }
+
+  .tutorial-roadmap {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-reader-surface *,
+  .tutorial-reader-surface *::before,
+  .tutorial-reader-surface *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Tutorial prose is opt-in; generated and chat Markdown keep their compact contract. */
 .tutorial-article {
   min-width: 0;
