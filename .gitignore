@@ -3,6 +3,7 @@
 !.env.example
 ai-evals/config.json
 .claude/
+.worktrees/
 .idea/
 /data/
 logs/
