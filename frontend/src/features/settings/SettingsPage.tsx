@@ -29,6 +29,7 @@ const SEARCH_CREDENTIAL_NAMES = [
 import { PreferencesSettingsSection } from "../preferences/PreferencesSettingsSection";
 import { GrillVisibilitySettingsSection } from "../grill/GrillVisibilitySettingsSection";
 import { ThemeSettingsSection } from "../theme/ThemeSettingsSection";
+import { TutorialVisibilitySettingsSection } from "../tutorial/TutorialVisibilitySettingsSection";
 import { LanguageSettingsSection } from "./LanguageSettingsSection";
 import { useSettingsT } from "./settingsCopy";
 import { StorageSettingsSection } from "./StorageSettingsSection";
@@ -1193,6 +1194,7 @@ const SECTION_PAGE: Record<string, SettingsPageId> = {
   appearance: "appearance",
   language: "appearance",
   experiments: "appearance",
+  tutorial: "appearance",
 };
 
 function isSettingsPageId(value: string | null): value is SettingsPageId {
@@ -1293,6 +1295,7 @@ export function SettingsPage() {
         <LanguageSettingsSection />
         <ThemeSettingsSection />
         <GrillVisibilitySettingsSection />
+        <TutorialVisibilitySettingsSection />
       </div>
     </>
   );

@@ -8,6 +8,7 @@ const preferencesUrl = new URL("../preferences/PreferencesSettingsSection.tsx", 
 const themeUrl = new URL("../theme/ThemeSettingsSection.tsx", import.meta.url);
 const languageUrl = new URL("./LanguageSettingsSection.tsx", import.meta.url);
 const grillUrl = new URL("../grill/GrillVisibilitySettingsSection.tsx", import.meta.url);
+const tutorialUrl = new URL("../tutorial/TutorialVisibilitySettingsSection.tsx", import.meta.url);
 const stylesUrl = new URL("../../index.css", import.meta.url);
 
 test("settings are split into three URL-backed pages", async () => {
@@ -23,6 +24,7 @@ test("settings are split into three URL-backed pages", async () => {
   assert.match(source, /SECTION_PAGE\[requestedSection/);
   assert.match(source, /experiments: "appearance"/);
   assert.match(source, /language: "appearance"/);
+  assert.match(source, /tutorial: "appearance"/);
 });
 
 test("each settings page follows the requested semantic order", async () => {
@@ -36,12 +38,44 @@ test("each settings page follows the requested semantic order", async () => {
   const language = source.lastIndexOf("<LanguageSettingsSection />");
   const appearance = source.lastIndexOf("<ThemeSettingsSection />");
   const experiments = source.lastIndexOf("<GrillVisibilitySettingsSection />");
+  const tutorial = source.lastIndexOf("<TutorialVisibilitySettingsSection />");
 
   assert.ok(privacy >= 0 && privacy < model && model < retrieval && retrieval < research);
   assert.ok(preferences >= 0 && preferences < storage);
-  assert.ok(language >= 0 && language < appearance && appearance < experiments);
+  assert.ok(language >= 0 && language < appearance && appearance < experiments && experiments < tutorial);
   assert.doesNotMatch(source, /settings-capacity/);
   assert.doesNotMatch(source, /overflow-x-auto/);
+});
+
+test("tutorial visibility is owned by the appearance page after Interview Lab", async () => {
+  const page = await readFile(pageUrl, "utf8");
+  const grill = page.lastIndexOf("<GrillVisibilitySettingsSection />");
+  const tutorial = page.lastIndexOf("<TutorialVisibilitySettingsSection />");
+
+  assert.match(page, /import \{ TutorialVisibilitySettingsSection \} from "\.\.\/tutorial\/TutorialVisibilitySettingsSection"/);
+  assert.ok(grill >= 0 && tutorial > grill);
+});
+
+test("hidden tutorial navigation remains recoverable from its neutral settings card", async () => {
+  const source = await readFile(tutorialUrl, "utf8");
+
+  assert.match(source, /id="settings-tutorial"/);
+  assert.match(source, /l\("教程显示", "Tutorial visibility"\)/);
+  assert.match(source, /l\("在导航中显示教程", "Show Tutorial in navigation"\)/);
+  assert.match(source, /隐藏入口不会删除教程内容，直接链接仍可访问。/);
+  assert.match(source, /Hiding the entry does not delete tutorial content; direct links remain available\./);
+  assert.match(source, /to="\/tutorial"/);
+  assert.match(source, /l\("仍然进入产品重构", "Open Product rebuild anyway"\)/);
+  assert.doesNotMatch(source, /ember/);
+});
+
+test("tutorial storage failures retain the current switch state and show an alert", async () => {
+  const source = await readFile(tutorialUrl, "utf8");
+
+  assert.match(source, /if \(!saveTutorialNavigationVisibility\(next\)\) \{[\s\S]*?setStorageError\(true\);[\s\S]*?return;/);
+  assert.match(source, /setStorageError\(false\);[\s\S]*?setVisible\(next\);/);
+  assert.match(source, /role="alert"/);
+  assert.match(source, /导航显示状态没有改变/);
 });
 
 test("language choices apply immediately from the appearance page", async () => {
