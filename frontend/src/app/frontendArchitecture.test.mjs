@@ -4,6 +4,8 @@ import { test } from "node:test";
 import ts from "typescript";
 
 const appUrl = new URL("./App.tsx", import.meta.url);
+const markdownUrl = new URL("../Markdown.tsx", import.meta.url);
+const markdownRendererUrl = new URL("../MarkdownRenderer.tsx", import.meta.url);
 const mainUrl = new URL("../main.tsx", import.meta.url);
 const routeContentUrl = new URL("./RouteContent.tsx", import.meta.url);
 const routeErrorBoundaryUrl = new URL("./RouteErrorBoundary.tsx", import.meta.url);
@@ -129,6 +131,39 @@ function jsxAttributeValue(node, name, sourceFile) {
   assert.ok(initializer.expression);
   return initializer.expression.getText(sourceFile).replace(/\s+/g, "");
 }
+
+test("Markdown keeps compact rendering by default and forwards an explicit article variant", async () => {
+  const [markdownSource, rendererSource] = await Promise.all([
+    readFile(markdownUrl, "utf8"),
+    readFile(markdownRendererUrl, "utf8"),
+  ]);
+
+  assert.match(
+    markdownSource,
+    /variant\?:\s*"compact"\s*\|\s*"article"/,
+    "Markdown must accept only compact or article rendering",
+  );
+  assert.match(
+    markdownSource,
+    /function Markdown\s*\(\s*\{\s*text,\s*variant\s*=\s*"compact",?\s*\}/,
+    "Markdown must keep compact as its public default",
+  );
+  assert.match(
+    markdownSource,
+    /<MarkdownRenderer\s+text=\{text\}\s+variant=\{variant\}\s*\/>/,
+    "Markdown must forward its selected variant",
+  );
+  assert.match(
+    rendererSource,
+    /variant\s*=\s*"compact"/,
+    "the lazy renderer must also fail safe to compact",
+  );
+  assert.match(
+    rendererSource,
+    /variant\s*===\s*"article"\s*\?\s*"tutorial-article"\s*:/,
+    "article typography must be opt-in",
+  );
+});
 
 test("the app shell and route pages have one feature-first owner", async () => {
   const mainSource = await readFile(mainUrl, "utf8");

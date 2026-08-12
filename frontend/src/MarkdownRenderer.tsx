@@ -3,10 +3,18 @@ import remarkGfm from "remark-gfm";
 import { markdownImageSourceKind } from "./features/markdown/remoteImages";
 import { useLocalizer } from "./i18n/useLocalizer";
 
-export default function MarkdownRenderer({ text }: { text: string }) {
+const COMPACT_MARKDOWN_CLASS = "md-body text-sm leading-relaxed [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mb-1.5 [&_h2]:mt-3 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:font-semibold [&_p]:my-1.5 [&_ul]:my-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-0.5 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-warn [&_blockquote]:bg-warn-soft [&_blockquote]:py-1 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-panel-2 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[13px] [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-panel-2 [&_pre]:p-3 [&_hr]:my-3 [&_hr]:border-line [&_strong]:font-semibold";
+
+export default function MarkdownRenderer({
+  text,
+  variant = "compact",
+}: {
+  text: string;
+  variant?: "compact" | "article";
+}) {
   const l = useLocalizer();
   return (
-    <div className="md-body text-sm leading-relaxed [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mb-1.5 [&_h2]:mt-3 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:font-semibold [&_p]:my-1.5 [&_ul]:my-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-0.5 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-warn [&_blockquote]:bg-warn-soft [&_blockquote]:py-1 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-panel-2 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[13px] [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-panel-2 [&_pre]:p-3 [&_hr]:my-3 [&_hr]:border-line [&_strong]:font-semibold">
+    <div className={variant === "article" ? "tutorial-article" : COMPACT_MARKDOWN_CLASS}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

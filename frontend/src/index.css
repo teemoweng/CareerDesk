@@ -116,6 +116,130 @@ body {
 
 .tabular-nums { font-feature-settings: "tnum"; }
 
+/* Tutorial prose is opt-in; generated and chat Markdown keep their compact contract. */
+.tutorial-article {
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.tutorial-article > :first-child { margin-top: 0; }
+.tutorial-article > :last-child { margin-bottom: 0; }
+
+.tutorial-article h1,
+.tutorial-article h2,
+.tutorial-article h3 {
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.tutorial-article h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.625rem, 3vw, 2rem);
+  line-height: 1.25;
+}
+
+.tutorial-article h2 {
+  margin: 2.25rem 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.tutorial-article h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.tutorial-article p { margin: 0.75rem 0; }
+.tutorial-article strong { color: var(--ink); font-weight: 650; }
+
+.tutorial-article ul,
+.tutorial-article ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.tutorial-article ul { list-style: disc; }
+.tutorial-article ol { list-style: decimal; }
+.tutorial-article li + li { margin-top: 0.35rem; }
+.tutorial-article li > ul,
+.tutorial-article li > ol { margin: 0.35rem 0; }
+
+.tutorial-article blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid var(--info);
+  background: var(--info-soft);
+  padding: 0.75rem 1rem;
+  color: var(--ink-2);
+}
+
+.tutorial-article blockquote > :first-child { margin-top: 0; }
+.tutorial-article blockquote > :last-child { margin-bottom: 0; }
+
+.tutorial-article code {
+  border-radius: 0.3rem;
+  background: var(--panel-2);
+  padding: 0.12rem 0.35rem;
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.tutorial-article pre {
+  max-width: 100%;
+  margin: 1rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--panel-2);
+  padding: 1rem;
+  line-height: 1.6;
+}
+
+.tutorial-article pre code {
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 0.8125rem;
+  white-space: pre;
+}
+
+.tutorial-article table {
+  min-width: 36rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.tutorial-article th {
+  border-bottom-color: var(--line-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 0.625rem 0.75rem;
+  vertical-align: top;
+}
+
+.tutorial-article td {
+  border-bottom-color: var(--line);
+  padding: 0.625rem 0.75rem;
+  vertical-align: top;
+}
+
+.tutorial-article a { color: var(--info); text-underline-offset: 0.16em; }
+.tutorial-article hr { margin: 2rem 0; border-color: var(--line); }
+
+@media (max-width: 639px) {
+  .tutorial-article { font-size: 0.9rem; line-height: 1.7; }
+  .tutorial-article h2 { margin-top: 1.875rem; }
+}
+
 /* Content-rich controls may wrap; compact controls opt in to a single line. */
 .button-wrap { white-space: normal; overflow-wrap: anywhere; }
 
