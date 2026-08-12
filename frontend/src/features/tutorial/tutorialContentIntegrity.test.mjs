@@ -13,6 +13,7 @@ import {
 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import ts from "typescript";
 
 import { TUTORIAL_CHAPTERS } from "./tutorialCatalog.ts";
 import { TUTORIAL_CONTENT_SLUGS } from "./tutorialContent.ts";
@@ -20,6 +21,7 @@ import { TUTORIAL_PHASES } from "./tutorialPhases.ts";
 
 const tutorialDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = realpathSync(resolve(tutorialDirectory, "../../../.."));
+const contentLoaderSourcePath = resolve(tutorialDirectory, "tutorialContent.ts");
 const phaseIds = new Set(TUTORIAL_PHASES.map((phase) => phase.id));
 const chaptersBySlug = new Map(
   TUTORIAL_CHAPTERS.map((chapter) => [chapter.slug, chapter]),
@@ -47,6 +49,79 @@ function requiredHeadings(chapter) {
     ? "## 1. 它解决什么问题"
     : "## 1. 它支撑了哪些用户功能";
   return [firstHeading, ...sharedHeadings];
+}
+
+function literalContentLoaderMappings() {
+  const source = readFileSync(contentLoaderSourcePath, "utf8");
+  const sourceFile = ts.createSourceFile(
+    contentLoaderSourcePath,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  );
+  const mappings = new Map();
+
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name)
+        || declaration.name.text !== "CONTENT_LOADERS"
+        || !declaration.initializer
+        || !ts.isObjectLiteralExpression(declaration.initializer)) {
+        continue;
+      }
+      for (const property of declaration.initializer.properties) {
+        assert.ok(
+          ts.isPropertyAssignment(property)
+            && ts.isStringLiteral(property.name)
+            && ts.isArrowFunction(property.initializer)
+            && ts.isCallExpression(property.initializer.body)
+            && property.initializer.body.expression.kind === ts.SyntaxKind.ImportKeyword
+            && property.initializer.body.arguments.length === 1
+            && ts.isStringLiteral(property.initializer.body.arguments[0]),
+          "CONTENT_LOADERS entries must be string-keyed arrow functions with one literal import",
+        );
+        mappings.set(
+          property.name.text,
+          property.initializer.body.arguments[0].text,
+        );
+      }
+    }
+  }
+
+  assert.ok(mappings.size > 0, "CONTENT_LOADERS must remain a literal object mapping");
+  return mappings;
+}
+
+function exactLevelTwoHeadings(markdown) {
+  const headings = [];
+  let fence = null;
+
+  for (const line of markdown.split(/\r?\n/u)) {
+    if (fence) {
+      const closingFence = line.match(/^ {0,3}([`~]+)[ \t]*$/u);
+      if (closingFence
+        && closingFence[1][0] === fence.marker
+        && closingFence[1].length >= fence.length) {
+        fence = null;
+      }
+      continue;
+    }
+
+    const openingFence = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/u);
+    if (openingFence) {
+      fence = {
+        marker: openingFence[1][0],
+        length: openingFence[1].length,
+      };
+      continue;
+    }
+
+    if (/^## [^\s].*$/u.test(line)) headings.push(line.trimEnd());
+  }
+
+  return headings;
 }
 
 function assertRegularRepositoryFile(candidatePath, label) {
@@ -97,6 +172,18 @@ test("registered tutorial chapters and literal content loaders stay in exact agr
     [...TUTORIAL_CONTENT_SLUGS].sort(),
     TUTORIAL_CHAPTERS.map((chapter) => chapter.slug).sort(),
     "every registered chapter must have exactly one literal Markdown loader",
+  );
+
+  const loaderMappings = literalContentLoaderMappings();
+  assert.deepEqual(
+    Object.fromEntries(loaderMappings),
+    Object.fromEntries(
+      TUTORIAL_CHAPTERS.map((chapter) => [
+        chapter.slug,
+        `./content/${chapter.slug}.md?raw`,
+      ]),
+    ),
+    "each loader key must import its matching same-slug Markdown file with Vite raw semantics",
   );
 });
 
@@ -149,16 +236,11 @@ test("every registered Markdown chapter follows the complete numbered article co
       `${chapter.slug} must start with ${expectedTitlePrefix}`,
     );
 
-    let previousHeadingIndex = -1;
-    for (const heading of requiredHeadings(chapter)) {
-      const headingIndex = markdown.indexOf(heading);
-      assert.ok(headingIndex >= 0, `${chapter.slug} is missing ${heading}`);
-      assert.ok(
-        headingIndex > previousHeadingIndex,
-        `${chapter.slug} must keep ${heading} in numbered template order`,
-      );
-      previousHeadingIndex = headingIndex;
-    }
+    assert.deepEqual(
+      exactLevelTwoHeadings(markdown),
+      requiredHeadings(chapter),
+      `${chapter.slug} must use only the exact numbered headings in template order outside fenced code`,
+    );
 
     assert.doesNotMatch(
       markdown,
