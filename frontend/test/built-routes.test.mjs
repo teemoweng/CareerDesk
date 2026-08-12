@@ -26,12 +26,29 @@ function normalizedModuleId(moduleId) {
   return normalize(moduleId.replace(/[?#].*$/, ""));
 }
 
-function ownerChunk(chunks, modulePath) {
+function ownedModule(chunks, modulePath) {
   const expected = normalize(modulePath);
-  const owners = chunks.filter((chunk) =>
-    Object.keys(chunk.modules).some((moduleId) => normalizedModuleId(moduleId) === expected));
-  assert.equal(owners.length, 1, modulePath);
-  return owners[0];
+  const matches = chunks.flatMap((chunk) =>
+    Object.keys(chunk.modules)
+      .filter((moduleId) => normalizedModuleId(moduleId) === expected)
+      .map((moduleId) => ({ chunk, moduleId })));
+  assert.equal(matches.length, 1, modulePath);
+  return matches[0];
+}
+
+function ownerChunk(chunks, modulePath) {
+  return ownedModule(chunks, modulePath).chunk;
+}
+
+function moduleHasQueryFlag(moduleId, flag) {
+  const queryStart = moduleId.indexOf("?");
+  if (queryStart < 0) return false;
+  const fragmentStart = moduleId.indexOf("#", queryStart);
+  const query = moduleId.slice(
+    queryStart + 1,
+    fragmentStart < 0 ? undefined : fragmentStart,
+  );
+  return new URLSearchParams(query).has(flag);
 }
 
 function staticClosure(entry, chunksByFileName) {
@@ -85,11 +102,21 @@ test("the production graph defers five route groups and tutorial articles from t
   });
   assert.equal(new Set(routeChunks.map((chunk) => chunk.fileName)).size, routePages.length);
 
+  const completeGraphCode = chunks.map((chunk) => chunk.code).join("\n");
   const initialGraphCode = initialChunks.map((chunk) => chunk.code).join("\n");
   for (const [fileName, articleText] of tutorialArticles) {
-    const articleChunk = ownerChunk(
+    const articlePath = resolve(frontendRoot, `src/features/tutorial/content/${fileName}`);
+    const { chunk: articleChunk, moduleId } = ownedModule(
       chunks,
-      resolve(frontendRoot, `src/features/tutorial/content/${fileName}`),
+      articlePath,
+    );
+    assert.ok(
+      moduleHasQueryFlag(moduleId, "raw"),
+      `${fileName} must be bundled through a Vite raw import: ${moduleId}`,
+    );
+    assert.ok(
+      completeGraphCode.includes(articleText),
+      `${fileName} article text is missing from the complete built JS graph`,
     );
     assert.ok(
       !initialFiles.has(articleChunk.fileName),
