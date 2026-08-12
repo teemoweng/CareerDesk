@@ -223,7 +223,7 @@ Append catalog entries and literal loaders for chapters 04–08; chapter 09 alre
 09 → LibraryPage.tsx; resumes/api.py; service.py; jobs.py; repository.py; platform/storage/documents.py; uploads.py
 ```
 
-Chapter 05 explicitly states SQLite is the authority, `derived.db` is rebuildable, and schema v28 is fresh-only rather than a conventional migration chain. Chapter 08 distinguishes deterministic standard workbook parsing from model fallback for nonstandard text. Chapter 09 retains the verified MarkItDown/optional-LLM distinction, documents queued → extracting → parsing → saving → completed/failed, and changes its catalog dependency from the platform seed’s chapter 00 to the real prerequisite `05-local-data-foundation`.
+Chapter 05 explicitly states SQLite is the authority, `derived.db` is rebuildable, and schema v28 is fresh-only rather than a conventional migration chain. Chapter 08 distinguishes deterministic standard workbook parsing from model fallback for nonstandard text. Chapter 09 retains the verified MarkItDown/optional-LLM distinction, documents the observed queued → extracting → parsing → completed/failed path, explains that `saving` is declared but not currently emitted by the upload API path, and changes its catalog dependency from the platform seed’s chapter 00 to the real prerequisite `05-local-data-foundation`.
 
 - [ ] **Step 2: Run integrity and frontend build**
 
