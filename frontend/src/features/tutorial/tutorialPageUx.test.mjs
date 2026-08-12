@@ -34,6 +34,7 @@ test("the roadmap groups filtered chapters and preserves chapter deep links", as
 test("chapter loading guards stale imports and exposes focus and async states", async () => {
   const source = await readFile(pageUrl, "utf8");
 
+  assert.match(source, /prepareTutorialChapterSelection/);
   assert.match(source, /let cancelled = false/);
   assert.match(source, /if \(cancelled\) return/);
   assert.match(source, /cancelled = true/);

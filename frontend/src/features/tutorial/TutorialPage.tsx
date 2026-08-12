@@ -12,6 +12,7 @@ import {
   tutorialChapterHref,
 } from "./tutorialNavigation";
 import { TUTORIAL_PHASES } from "./tutorialPhases";
+import { prepareTutorialChapterSelection } from "./tutorialReaderState";
 
 function chapterKindLabel(chapter: TutorialChapter, l: ReturnType<typeof useLocalizer>) {
   if (chapter.kind === "foundation") return l("底层能力", "Foundation");
@@ -94,10 +95,16 @@ export function TutorialPage() {
   function selectChapter(event: MouseEvent<HTMLAnchorElement>, slug: string) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    const selection = prepareTutorialChapterSelection({
+      resolvedChapterSlug: activeChapter?.slug ?? null,
+      loadedChapterSlug,
+      loading,
+    }, slug);
     setLoadError("");
     setLoadErrorChapterSlug(null);
-    setLoadedChapterSlug(null);
-    setLoading(true);
+    setLoadedChapterSlug(selection.loadedChapterSlug);
+    setLoading(selection.loading);
+    if (selection.reloadCurrent) setLoadAttempt((attempt) => attempt + 1);
     setSearchParams({ chapter: slug });
     setRoadmapExpanded(false);
     window.requestAnimationFrame(() => {
