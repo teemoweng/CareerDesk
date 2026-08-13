@@ -14,6 +14,7 @@ test("the tutorial reader owns query resolution, localized search, and reading l
   assert.match(source, /resolveTutorialChapter/);
   assert.match(source, /resolution\.kind === "not-found"/);
   assert.match(source, /type="search"/);
+  assert.match(source, /name="tutorial-search"/);
   assert.match(source, /l\("搜索章节", "Search chapters"\)/);
   assert.match(source, /<aside[\s>]/);
   assert.match(source, /<article[\s>]/);

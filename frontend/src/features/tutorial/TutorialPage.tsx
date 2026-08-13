@@ -156,6 +156,7 @@ export function TutorialPage() {
             </label>
             <input
               id="tutorial-search"
+              name="tutorial-search"
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}

@@ -158,6 +158,8 @@ function assertRegularRepositoryFile(candidatePath, label) {
 }
 
 test("registered tutorial chapters and literal content loaders stay in exact agreement", () => {
+  assert.equal(TUTORIAL_CHAPTERS.length, 38);
+  assert.deepEqual(TUTORIAL_CHAPTERS.map((chapter) => chapter.order), Array.from({ length: 38 }, (_, index) => index));
   assert.equal(
     new Set(TUTORIAL_CHAPTERS.map((chapter) => chapter.slug)).size,
     TUTORIAL_CHAPTERS.length,

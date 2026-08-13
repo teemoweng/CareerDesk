@@ -30,6 +30,22 @@ test("tutorial content exposes product definition through the Agent product phas
     "19-safe-agent-actions",
     "20-agent-manages-applications",
     "21-agent-records-reviews",
+    "22-conversation-memory",
+    "23-conversation-rag",
+    "24-preferences-personal-state",
+    "25-knowledge-journal-context",
+    "26-question-bank-progress",
+    "27-grill-state-machine",
+    "28-answer-evaluation-replay",
+    "29-privacy-offline-policy",
+    "30-background-jobs-reliability",
+    "31-input-security-trust",
+    "32-tracing-evals-tests",
+    "33-backup-migration-maintenance",
+    "34-desktop-packaging-release",
+    "35-end-to-end-map",
+    "36-ai-pm-checklist",
+    "37-customization-guide",
   ]);
   assert.equal(Object.isFrozen(TUTORIAL_CONTENT_SLUGS), true);
 });

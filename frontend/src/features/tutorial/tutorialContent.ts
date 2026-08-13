@@ -21,6 +21,22 @@ const CONTENT_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   "19-safe-agent-actions": () => import("./content/19-safe-agent-actions.md?raw"),
   "20-agent-manages-applications": () => import("./content/20-agent-manages-applications.md?raw"),
   "21-agent-records-reviews": () => import("./content/21-agent-records-reviews.md?raw"),
+  "22-conversation-memory": () => import("./content/22-conversation-memory.md?raw"),
+  "23-conversation-rag": () => import("./content/23-conversation-rag.md?raw"),
+  "24-preferences-personal-state": () => import("./content/24-preferences-personal-state.md?raw"),
+  "25-knowledge-journal-context": () => import("./content/25-knowledge-journal-context.md?raw"),
+  "26-question-bank-progress": () => import("./content/26-question-bank-progress.md?raw"),
+  "27-grill-state-machine": () => import("./content/27-grill-state-machine.md?raw"),
+  "28-answer-evaluation-replay": () => import("./content/28-answer-evaluation-replay.md?raw"),
+  "29-privacy-offline-policy": () => import("./content/29-privacy-offline-policy.md?raw"),
+  "30-background-jobs-reliability": () => import("./content/30-background-jobs-reliability.md?raw"),
+  "31-input-security-trust": () => import("./content/31-input-security-trust.md?raw"),
+  "32-tracing-evals-tests": () => import("./content/32-tracing-evals-tests.md?raw"),
+  "33-backup-migration-maintenance": () => import("./content/33-backup-migration-maintenance.md?raw"),
+  "34-desktop-packaging-release": () => import("./content/34-desktop-packaging-release.md?raw"),
+  "35-end-to-end-map": () => import("./content/35-end-to-end-map.md?raw"),
+  "36-ai-pm-checklist": () => import("./content/36-ai-pm-checklist.md?raw"),
+  "37-customization-guide": () => import("./content/37-customization-guide.md?raw"),
 };
 
 export const TUTORIAL_CONTENT_SLUGS: readonly string[] = Object.freeze(

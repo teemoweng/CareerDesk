@@ -1452,6 +1452,9 @@ export function ChatPage({ active = true }: { active?: boolean }) {
       )}
       <input
         ref={fileRef}
+        id="chat-attachment"
+        name="chat-attachment"
+        aria-label={l("添加附件", "Add attachment")}
         type="file"
         accept=".pdf,.docx,.md,.txt,.xlsx,.xls,.csv,.tsv,.png,.jpg,.jpeg,.gif,.webp"
         onChange={(e) => void pickFile(e.target.files?.[0] ?? null)}
@@ -1461,6 +1464,9 @@ export function ChatPage({ active = true }: { active?: boolean }) {
       <div className="card flex flex-col gap-1 p-2 shadow-[var(--shadow-pop)]">
         <textarea
           ref={inputRef}
+          id="chat-message"
+          name="chat-message"
+          aria-label={l("发送消息", "Send a message")}
           value={input}
           onChange={(e) => {
             draftTurnIdRef.current = null;

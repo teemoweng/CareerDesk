@@ -11,7 +11,7 @@ import { TUTORIAL_PHASES } from "./tutorialPhases.ts";
 
 test("the catalog exposes product definition through the guarded Agent product phase", () => {
   assert.deepEqual(
-    TUTORIAL_CHAPTERS.map(({ slug, order, phaseId, dependencies }) => ({
+    TUTORIAL_CHAPTERS.slice(0, 22).map(({ slug, order, phaseId, dependencies }) => ({
       slug,
       order,
       phaseId,
@@ -165,6 +165,7 @@ test("the catalog exposes product definition through the guarded Agent product p
       },
     ],
   );
+  assert.deepEqual(TUTORIAL_CHAPTERS.map((chapter) => chapter.order), Array.from({ length: 38 }, (_, index) => index));
   assert.deepEqual(TUTORIAL_PHASES.map((phase) => phase.order), [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.equal(TUTORIAL_CHAPTERS.every((chapter) => chapter.sourceRefs.length > 0), true);
   assert.deepEqual(
