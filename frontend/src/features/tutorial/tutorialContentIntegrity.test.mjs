@@ -206,6 +206,72 @@ test("phase 1 registers the complete deterministic local MVP in learning order",
   ]);
 });
 
+test("phase 2 registers the reliable AI workflows with their real prerequisites", () => {
+  const phaseTwo = TUTORIAL_CHAPTERS
+    .filter((chapter) => chapter.phaseId === "phase-2")
+    .map((chapter) => ({
+      slug: chapter.slug,
+      order: chapter.order,
+      kind: chapter.kind,
+      aiRole: chapter.aiRole,
+      dependencies: [...chapter.dependencies],
+    }));
+
+  assert.deepEqual(phaseTwo, [
+    {
+      slug: "10-model-network-settings",
+      order: 10,
+      kind: "foundation",
+      aiRole: "optional",
+      dependencies: ["09-resume-library"],
+    },
+    {
+      slug: "11-structured-ai-tasks",
+      order: 11,
+      kind: "foundation",
+      aiRole: "required",
+      dependencies: ["10-model-network-settings"],
+    },
+    {
+      slug: "12-resume-ai-parsing",
+      order: 12,
+      kind: "product",
+      aiRole: "optional",
+      dependencies: ["09-resume-library", "11-structured-ai-tasks"],
+    },
+    {
+      slug: "13-company-role-research",
+      order: 13,
+      kind: "product",
+      aiRole: "required",
+      dependencies: ["12-resume-ai-parsing"],
+    },
+    {
+      slug: "14-resume-adaptation",
+      order: 14,
+      kind: "product",
+      aiRole: "required",
+      dependencies: [
+        "09-resume-library",
+        "10-model-network-settings",
+        "11-structured-ai-tasks",
+        "13-company-role-research",
+      ],
+    },
+    {
+      slug: "15-question-set-generation",
+      order: 15,
+      kind: "product",
+      aiRole: "required",
+      dependencies: [
+        "09-resume-library",
+        "10-model-network-settings",
+        "11-structured-ai-tasks",
+      ],
+    },
+  ]);
+});
+
 test("application detail teaches direct page writes separately from Agent trusted operations", () => {
   const markdown = readFileSync(
     resolve(tutorialDirectory, "content", "07-application-detail.md"),

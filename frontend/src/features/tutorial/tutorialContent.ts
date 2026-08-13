@@ -9,6 +9,12 @@ const CONTENT_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   "07-application-detail": () => import("./content/07-application-detail.md?raw"),
   "08-workbook-import": () => import("./content/08-workbook-import.md?raw"),
   "09-resume-library": () => import("./content/09-resume-library.md?raw"),
+  "10-model-network-settings": () => import("./content/10-model-network-settings.md?raw"),
+  "11-structured-ai-tasks": () => import("./content/11-structured-ai-tasks.md?raw"),
+  "12-resume-ai-parsing": () => import("./content/12-resume-ai-parsing.md?raw"),
+  "13-company-role-research": () => import("./content/13-company-role-research.md?raw"),
+  "14-resume-adaptation": () => import("./content/14-resume-adaptation.md?raw"),
+  "15-question-set-generation": () => import("./content/15-question-set-generation.md?raw"),
 };
 
 export const TUTORIAL_CONTENT_SLUGS: readonly string[] = Object.freeze(

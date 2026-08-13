@@ -6,7 +6,7 @@ import {
   loadTutorialMarkdown,
 } from "./tutorialContent.ts";
 
-test("tutorial content exposes Phase 0 and the complete deterministic local MVP through literal Markdown loaders", () => {
+test("tutorial content exposes product definition, the local MVP, and reliable AI workflows through literal Markdown loaders", () => {
   assert.deepEqual(TUTORIAL_CONTENT_SLUGS, [
     "00-how-to-use",
     "01-user-problem",
@@ -18,6 +18,12 @@ test("tutorial content exposes Phase 0 and the complete deterministic local MVP 
     "07-application-detail",
     "08-workbook-import",
     "09-resume-library",
+    "10-model-network-settings",
+    "11-structured-ai-tasks",
+    "12-resume-ai-parsing",
+    "13-company-role-research",
+    "14-resume-adaptation",
+    "15-question-set-generation",
   ]);
   assert.equal(Object.isFrozen(TUTORIAL_CONTENT_SLUGS), true);
 });

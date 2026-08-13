@@ -9,7 +9,7 @@ import {
 } from "./tutorialNavigation.ts";
 import { TUTORIAL_PHASES } from "./tutorialPhases.ts";
 
-test("the catalog exposes product definition followed by the complete deterministic local MVP", () => {
+test("the catalog exposes product definition, the deterministic MVP, and reliable AI workflows", () => {
   assert.deepEqual(
     TUTORIAL_CHAPTERS.map(({ slug, order, phaseId, dependencies }) => ({
       slug,
@@ -77,6 +77,51 @@ test("the catalog exposes product definition followed by the complete determinis
         order: 9,
         phaseId: "phase-1",
         dependencies: ["05-local-data-foundation"],
+      },
+      {
+        slug: "10-model-network-settings",
+        order: 10,
+        phaseId: "phase-2",
+        dependencies: ["09-resume-library"],
+      },
+      {
+        slug: "11-structured-ai-tasks",
+        order: 11,
+        phaseId: "phase-2",
+        dependencies: ["10-model-network-settings"],
+      },
+      {
+        slug: "12-resume-ai-parsing",
+        order: 12,
+        phaseId: "phase-2",
+        dependencies: ["09-resume-library", "11-structured-ai-tasks"],
+      },
+      {
+        slug: "13-company-role-research",
+        order: 13,
+        phaseId: "phase-2",
+        dependencies: ["12-resume-ai-parsing"],
+      },
+      {
+        slug: "14-resume-adaptation",
+        order: 14,
+        phaseId: "phase-2",
+        dependencies: [
+          "09-resume-library",
+          "10-model-network-settings",
+          "11-structured-ai-tasks",
+          "13-company-role-research",
+        ],
+      },
+      {
+        slug: "15-question-set-generation",
+        order: 15,
+        phaseId: "phase-2",
+        dependencies: [
+          "09-resume-library",
+          "10-model-network-settings",
+          "11-structured-ai-tasks",
+        ],
       },
     ],
   );
