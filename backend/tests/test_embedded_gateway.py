@@ -103,3 +103,14 @@ def test_authenticated_browser_cannot_override_trusted_identity_headers():
         "remote_user": ["teemo"],
         "gateway_secret": ["trusted-secret"],
     }
+
+
+def test_server_embedded_gateway_disables_the_local_fake_user_default():
+    settings = Settings(
+        _env_file=None,
+        runtime_mode="server",
+        embedded_gateway_username="teemo",
+        embedded_gateway_password="a-strong-deployment-password",
+    )
+
+    assert settings.dev_fake_user is None

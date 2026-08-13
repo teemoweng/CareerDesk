@@ -325,6 +325,11 @@ class Settings(BaseSettings):
             raise ValueError("embedded gateway username is not safe for HTTP Basic authentication")
         if len(password.get_secret_value()) < 16:
             raise ValueError("embedded gateway password must contain at least 16 characters")
+        # The desktop convenience default is not an explicit deployment choice. An embedded
+        # server gateway supplies the authenticated user and therefore disables that fallback;
+        # an explicitly configured APP_DEV_FAKE_USER remains visible to fail-fast validation.
+        if self.runtime_mode == "server" and "dev_fake_user" not in self.model_fields_set:
+            self.dev_fake_user = None
         return self
 
     @property
