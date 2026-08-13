@@ -385,3 +385,13 @@ test("every registered Markdown chapter follows the complete numbered article co
     );
   }
 });
+
+test("resume adaptation cache identity does not claim direct model-capacity fields", () => {
+  const markdown = readFileSync(
+    new URL("./content/14-resume-adaptation.md", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(markdown, /容量变化只有在改变实际模型 payload、输入形态或 summary receipt 时，才会间接改变 hash/);
+  assert.doesNotMatch(markdown, /adaptation_input_hash\(\).*模型容量/);
+});

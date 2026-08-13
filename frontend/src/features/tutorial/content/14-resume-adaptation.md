@@ -95,7 +95,7 @@ ResumeAdaptationPanel GET inspect
 
 ### 5.4 input hash 与缓存
 
-`adaptation_input_hash()` 覆盖 JD、简历、research fingerprint、输入形态、summary receipt、schema/prompt/rubric/segment version、模型容量和输出语言。缓存只有在这些条件仍匹配时才可读。
+`adaptation_input_hash()` 直接覆盖模型 payload、简历 ID 与正文 hash、research fingerprint、summary receipt、schema/prompt/rubric/segment version 和输出语言。输入形态体现在实际 payload 与 summary receipt 中；容量参数本身不在 hash receipt 里。容量变化只有在改变实际模型 payload、输入形态或 summary receipt 时，才会间接改变 hash，因此“换了容量配置”不能单独被当作缓存必然失效的依据。
 
 相同 intent 的并发请求按 event loop 与 input hash 共享 task，减少重复调用。调用者取消等待不会直接取消共享工作；内部仍受 180 秒 hard timeout 控制。
 
@@ -123,7 +123,7 @@ AI 在两处介入，均为一次性结构化任务。
 - **host-only metadata 不出边界**。文件路径、缓存键与内部 hash 不发送给模型。
 - **引用归主机所有**。模型引用 ID，主机填充原文证据和范围。
 - **事实改写受限**。新增数字、公司、角色强化或技术事实需要原文支持或明确核实条件。
-- **缓存有完整指纹**。模型、Prompt、schema、语言、JD、简历和调研变化都能使旧缓存失效。
+- **缓存指纹以实际输入为准**。Prompt/schema 版本、语言、JD/简历/调研和实际 payload 变化会使旧缓存失效；模型容量只有在改变这些实际输入时才间接生效。
 - **条件发布**。慢请求不会覆盖新输入，上一次成功结果也不会因 refresh 的 Provider 失败被删除。
 - **安全错误**。原始 SDK exception 可能包含完整简历或请求体，只记录异常类型并返回统一 provider_error。
 
@@ -140,7 +140,7 @@ AI 在两处介入，均为一次性结构化任务。
 1. 简历适配的核心产物是“证据化判断”，不是一篇更漂亮的简历。
 2. readiness state 要告诉用户缺哪个前置条件，以及去哪里修复。
 3. 输入压缩会改变产品能力。摘要模式减少逐段点评和重写，必须在 UI 中明确说明。
-4. AI cache key 应覆盖语义输入、模型能力和政策版本，不能只用 application ID。
+4. AI cache key 应覆盖实际语义输入与政策版本，不能只用 application ID；如果产品希望“模型容量变化必然失效”，就必须把容量身份显式纳入 receipt，而不能依赖间接影响。
 5. schema validation、host validation 与 publish validation 分别回答形状、事实和版本三个问题。
 6. refresh 失败时保留仍有效的旧报告，能让 AI 功能的可靠性更接近普通软件。
 
