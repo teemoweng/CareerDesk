@@ -52,7 +52,7 @@ assistant request
 
 Tool registry 在每次请求中创建，并绑定当前 tenant 与 user service。这样相同工具名在不同用户 turn 中仍使用各自的数据边界。session store 和 conversation memory 绑定会话，不能退化成全局聊天历史。
 
-行为偏好只接收四个允许字段，每项最多 1000 字符。它们进入 prompt 时仍是数据，不取得更高优先级。任意用户文本都不能覆盖系统信任规则。
+行为偏好只接收四个允许字段，所有字段的 key 与 value 合计最多 1000 字符。它们进入 prompt 时仍是数据，不取得更高优先级。任意用户文本都不能覆盖系统信任规则。
 
 ### 5.2 运行预算
 
