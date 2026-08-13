@@ -6,7 +6,7 @@ import {
   loadTutorialMarkdown,
 } from "./tutorialContent.ts";
 
-test("tutorial content exposes product definition, the local MVP, and reliable AI workflows through literal Markdown loaders", () => {
+test("tutorial content exposes product definition through the Agent product phase with literal Markdown loaders", () => {
   assert.deepEqual(TUTORIAL_CONTENT_SLUGS, [
     "00-how-to-use",
     "01-user-problem",
@@ -24,6 +24,12 @@ test("tutorial content exposes product definition, the local MVP, and reliable A
     "13-company-role-research",
     "14-resume-adaptation",
     "15-question-set-generation",
+    "16-career-assistant-chat",
+    "17-agent-assembly",
+    "18-tools-skills",
+    "19-safe-agent-actions",
+    "20-agent-manages-applications",
+    "21-agent-records-reviews",
   ]);
   assert.equal(Object.isFrozen(TUTORIAL_CONTENT_SLUGS), true);
 });

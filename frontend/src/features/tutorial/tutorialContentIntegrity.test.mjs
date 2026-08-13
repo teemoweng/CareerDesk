@@ -272,6 +272,63 @@ test("phase 2 registers the reliable AI workflows with their real prerequisites"
   ]);
 });
 
+test("phase 3 registers the Agent product and guarded action boundary in learning order", () => {
+  const phaseThree = TUTORIAL_CHAPTERS
+    .filter((chapter) => chapter.phaseId === "phase-3")
+    .map((chapter) => ({
+      slug: chapter.slug,
+      order: chapter.order,
+      kind: chapter.kind,
+      aiRole: chapter.aiRole,
+      dependencies: [...chapter.dependencies],
+    }));
+
+  assert.deepEqual(phaseThree, [
+    {
+      slug: "16-career-assistant-chat",
+      order: 16,
+      kind: "product",
+      aiRole: "required",
+      dependencies: ["15-question-set-generation"],
+    },
+    {
+      slug: "17-agent-assembly",
+      order: 17,
+      kind: "foundation",
+      aiRole: "required",
+      dependencies: ["16-career-assistant-chat"],
+    },
+    {
+      slug: "18-tools-skills",
+      order: 18,
+      kind: "foundation",
+      aiRole: "required",
+      dependencies: ["17-agent-assembly"],
+    },
+    {
+      slug: "19-safe-agent-actions",
+      order: 19,
+      kind: "foundation",
+      aiRole: "required",
+      dependencies: ["07-application-detail", "17-agent-assembly", "18-tools-skills"],
+    },
+    {
+      slug: "20-agent-manages-applications",
+      order: 20,
+      kind: "product",
+      aiRole: "required",
+      dependencies: ["19-safe-agent-actions"],
+    },
+    {
+      slug: "21-agent-records-reviews",
+      order: 21,
+      kind: "product",
+      aiRole: "required",
+      dependencies: ["20-agent-manages-applications"],
+    },
+  ]);
+});
+
 test("application detail teaches direct page writes separately from Agent trusted operations", () => {
   const markdown = readFileSync(
     resolve(tutorialDirectory, "content", "07-application-detail.md"),

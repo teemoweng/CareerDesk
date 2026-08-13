@@ -15,6 +15,12 @@ const CONTENT_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   "13-company-role-research": () => import("./content/13-company-role-research.md?raw"),
   "14-resume-adaptation": () => import("./content/14-resume-adaptation.md?raw"),
   "15-question-set-generation": () => import("./content/15-question-set-generation.md?raw"),
+  "16-career-assistant-chat": () => import("./content/16-career-assistant-chat.md?raw"),
+  "17-agent-assembly": () => import("./content/17-agent-assembly.md?raw"),
+  "18-tools-skills": () => import("./content/18-tools-skills.md?raw"),
+  "19-safe-agent-actions": () => import("./content/19-safe-agent-actions.md?raw"),
+  "20-agent-manages-applications": () => import("./content/20-agent-manages-applications.md?raw"),
+  "21-agent-records-reviews": () => import("./content/21-agent-records-reviews.md?raw"),
 };
 
 export const TUTORIAL_CONTENT_SLUGS: readonly string[] = Object.freeze(

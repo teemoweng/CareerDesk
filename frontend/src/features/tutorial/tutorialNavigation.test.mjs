@@ -9,7 +9,7 @@ import {
 } from "./tutorialNavigation.ts";
 import { TUTORIAL_PHASES } from "./tutorialPhases.ts";
 
-test("the catalog exposes product definition, the deterministic MVP, and reliable AI workflows", () => {
+test("the catalog exposes product definition through the guarded Agent product phase", () => {
   assert.deepEqual(
     TUTORIAL_CHAPTERS.map(({ slug, order, phaseId, dependencies }) => ({
       slug,
@@ -122,6 +122,46 @@ test("the catalog exposes product definition, the deterministic MVP, and reliabl
           "10-model-network-settings",
           "11-structured-ai-tasks",
         ],
+      },
+      {
+        slug: "16-career-assistant-chat",
+        order: 16,
+        phaseId: "phase-3",
+        dependencies: ["15-question-set-generation"],
+      },
+      {
+        slug: "17-agent-assembly",
+        order: 17,
+        phaseId: "phase-3",
+        dependencies: ["16-career-assistant-chat"],
+      },
+      {
+        slug: "18-tools-skills",
+        order: 18,
+        phaseId: "phase-3",
+        dependencies: ["17-agent-assembly"],
+      },
+      {
+        slug: "19-safe-agent-actions",
+        order: 19,
+        phaseId: "phase-3",
+        dependencies: [
+          "07-application-detail",
+          "17-agent-assembly",
+          "18-tools-skills",
+        ],
+      },
+      {
+        slug: "20-agent-manages-applications",
+        order: 20,
+        phaseId: "phase-3",
+        dependencies: ["19-safe-agent-actions"],
+      },
+      {
+        slug: "21-agent-records-reviews",
+        order: 21,
+        phaseId: "phase-3",
+        dependencies: ["20-agent-manages-applications"],
       },
     ],
   );
