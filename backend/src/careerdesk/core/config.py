@@ -284,6 +284,11 @@ class Settings(BaseSettings):
     # Server mode requires the gateway secret and forbids the local fake user.
     gateway_auth_secret: SecretStr | None = None
     dev_fake_user: str | None = "me"
+    # A single-container deployment may authenticate the browser itself, then inject the same
+    # trusted gateway headers that an external identity proxy would provide. Both values are
+    # optional so existing external-gateway deployments remain unchanged.
+    embedded_gateway_username: str | None = None
+    embedded_gateway_password: SecretStr | None = None
 
     @field_validator("gateway_auth_secret", mode="before")
     @classmethod
@@ -300,6 +305,27 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+    @field_validator("embedded_gateway_username", "embedded_gateway_password", mode="before")
+    @classmethod
+    def _blank_embedded_gateway_value_is_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @model_validator(mode="after")
+    def _validate_embedded_gateway_credentials(self):
+        username = self.embedded_gateway_username
+        password = self.embedded_gateway_password
+        if (username is None) != (password is None):
+            raise ValueError("embedded gateway username and password must be configured together")
+        if username is None or password is None:
+            return self
+        if username != username.strip() or ":" in username or any(ord(char) < 32 for char in username):
+            raise ValueError("embedded gateway username is not safe for HTTP Basic authentication")
+        if len(password.get_secret_value()) < 16:
+            raise ValueError("embedded gateway password must contain at least 16 characters")
+        return self
 
     @property
     def db_path(self) -> str:

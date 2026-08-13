@@ -21,6 +21,7 @@ from ..orchestration.maintenance import api as maintenance_api
 from ..orchestration.interview_generation import api as interview_generation_api
 from ..platform.database import DatabaseBusy
 from ..platform.http.request_limits import RequestBodyLimitMiddleware
+from ..platform.http.embedded_gateway import EmbeddedBasicAuthGatewayMiddleware
 from ..platform.http.request_trust import (RequestTrustMiddleware,
                                            WRITE_REQUEST_HEADER,
                                            WRITE_REQUEST_VALUE)
@@ -177,6 +178,17 @@ def create_app(*, instance_lock: InstanceLock | None = None) -> FastAPI:
         runtime_mode=settings.runtime_mode,
         allowed_origins=settings.allowed_origin_list,
     )
+    if (
+        settings.embedded_gateway_username is not None
+        and settings.embedded_gateway_password is not None
+        and settings.gateway_auth_secret is not None
+    ):
+        app.add_middleware(
+            EmbeddedBasicAuthGatewayMiddleware,
+            username=settings.embedded_gateway_username,
+            password=settings.embedded_gateway_password.get_secret_value(),
+            gateway_secret=settings.gateway_auth_secret.get_secret_value(),
+        )
 # Later middleware wraps earlier layers: validate host/origin before reading large bodies.
     app.add_middleware(
         TrustedHostMiddleware,

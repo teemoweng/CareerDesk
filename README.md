@@ -123,6 +123,14 @@ https://github.com/user-attachments/assets/5230d010-0f2d-493e-b088-3bbbd7969572
 
 ## 🔐 隐私与安全
 
+### 私有服务器部署
+
+仓库根目录的 `Dockerfile` 可以把前端与 FastAPI 构建为同一个容器。服务器必须使用单实例，并为 `/app/data` 挂载持久化磁盘；这里保存 SQLite 数据库、简历和上传文件。不要把活动数据库放在同步盘或临时文件系统中。
+
+面向个人使用的小型部署可以设置 `APP_EMBEDDED_GATEWAY_USERNAME` 与 `APP_EMBEDDED_GATEWAY_PASSWORD`，由应用在浏览器入口执行 HTTP Basic Authentication（HTTP 基本认证），再向内部接口注入可信身份。密码至少 16 个字符，并仍须同时设置 `.env.example` 中列出的 `APP_RUNTIME_MODE=server`、精确 HTTPS 域名白名单和 `APP_GATEWAY_AUTH_SECRET`。`/healthz` 仅返回固定的 `ok`，供托管平台进行免登录健康检查；其他页面和接口均需登录。
+
+多人或组织部署应继续使用独立身份网关，通过 `Remote-User` 与 `X-Gateway-Auth` 连接后端，不应共享一个 Basic Auth 账号。
+
 ### 隐私
 
 你的投递、简历、面试记录、对话和生成产物都保存在自己的电脑上。只有明确使用已授权的外部服务时，完成当次操作所需的材料才会直接发给你配置的大语言模型等服务商；严格离线模式可以暂停全部应用内出网能力。
