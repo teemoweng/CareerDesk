@@ -1,5 +1,6 @@
 import { WRITE_HEADERS } from "./headers.ts";
 import { getRuntimeLocale } from "./runtimeLocale.ts";
+import { publishAuthExpired } from "./authEvents.ts";
 
 export class HttpError extends Error {
   readonly status: number;
@@ -82,6 +83,7 @@ async function responseError(response: Response): Promise<HttpError> {
 }
 
 async function ensureOk(response: Response): Promise<void> {
+  publishAuthExpired(response);
   if (!response.ok) throw await responseError(response);
 }
 

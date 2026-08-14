@@ -275,3 +275,23 @@ test("network failures are not rewritten as HTTP errors", async (context) => {
     (reason) => reason === networkFailure,
   );
 });
+
+test("a protected 401 publishes one auth-expired event before rejecting", async (context) => {
+  const originalWindow = globalThis.window;
+  const target = new EventTarget();
+  globalThis.window = target;
+  let expirations = 0;
+  target.addEventListener("careerdesk:auth-expired", () => { expirations += 1; });
+  context.mock.method(
+    globalThis,
+    "fetch",
+    async () => jsonResponse({ code: "authentication_required" }, 401),
+  );
+
+  try {
+    await assert.rejects(getJson("/api/settings"), HttpError);
+    assert.equal(expirations, 1);
+  } finally {
+    globalThis.window = originalWindow;
+  }
+});
