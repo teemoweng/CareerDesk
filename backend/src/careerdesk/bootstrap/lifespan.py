@@ -21,7 +21,7 @@ GUEST_CLEANUP_INTERVAL_SECONDS = 60 * 60
 
 
 def _run_guest_sweep(settings, auth_store) -> None:
-    from ..platform.auth.guest_cleanup import run_guest_cleanup_sweep
+    from ..features.auth.guest_cleanup import run_guest_cleanup_sweep
 
     run_guest_cleanup_sweep(
         db_path=settings.db_path,

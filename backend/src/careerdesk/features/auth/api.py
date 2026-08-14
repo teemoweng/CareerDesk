@@ -11,11 +11,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ...auth import current_user_id
 from ...core.config import get_settings
-from ..http.problem_details import problem_response
+from ...platform.http.problem_details import problem_response
 from .guest_cleanup import purge_guest_workspace
-from .login_throttle import LoginThrottle
-from .models import SessionPrincipal
-from .session_gateway import SESSION_COOKIE_NAME
+from ...platform.auth.login_throttle import LoginThrottle
+from ...platform.auth.models import SessionPrincipal
+from ...platform.auth.session_gateway import SESSION_COOKIE_NAME
 
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])

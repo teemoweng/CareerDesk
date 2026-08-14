@@ -127,9 +127,11 @@ https://github.com/user-attachments/assets/5230d010-0f2d-493e-b088-3bbbd7969572
 
 仓库根目录的 `Dockerfile` 可以把前端与 FastAPI 构建为同一个容器。服务器必须使用单实例，并为 `/app/data` 挂载持久化磁盘；这里保存 SQLite 数据库、简历和上传文件。不要把活动数据库放在同步盘或临时文件系统中。
 
-面向个人使用的小型部署可以设置 `APP_EMBEDDED_GATEWAY_USERNAME` 与 `APP_EMBEDDED_GATEWAY_PASSWORD`，由应用在浏览器入口执行 HTTP Basic Authentication（HTTP 基本认证），再向内部接口注入可信身份。密码至少 16 个字符，并仍须同时设置 `.env.example` 中列出的 `APP_RUNTIME_MODE=server`、精确 HTTPS 域名白名单和 `APP_GATEWAY_AUTH_SECRET`。`/healthz` 仅返回固定的 `ok`，供托管平台进行免登录健康检查；其他页面和接口均需登录。
+面向个人使用的小型部署可以设置 `APP_EMBEDDED_GATEWAY_USERNAME` 与 `APP_EMBEDDED_GATEWAY_PASSWORD`，启用 CareerDesk 自己的登录页与访客模式。原有账号继续进入同一份持久化数据；密码至少 16 个字符，并仍须同时设置 `.env.example` 中列出的 `APP_RUNTIME_MODE=server`、精确 HTTPS 域名白名单和 `APP_GATEWAY_AUTH_SECRET`。
 
-多人或组织部署应继续使用独立身份网关，通过 `Remote-User` 与 `X-Gateway-Auth` 连接后端，不应共享一个 Basic Auth 账号。
+登录 Cookie 只保存不透明随机令牌；服务端会话摘要和访客生命周期记录保存在 `APP_DATA_DIR/auth.db`，与业务数据库分离。每位访客拥有独立的临时身份，主动退出会先撤销会话再删除该访客的数据库记录与上传文件；遗留数据最迟在最近活动 24 小时后由后台任务清理。登录页面与认证端点可以公开访问，`/healthz` 仅返回固定的 `ok` 供托管平台检查；其他 API 均要求有效会话。
+
+多人或组织部署应继续使用独立身份网关，通过 `Remote-User` 与 `X-Gateway-Auth` 连接后端，不应共享一个内置正式账号。
 
 ### 隐私
 

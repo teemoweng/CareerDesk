@@ -9,7 +9,7 @@ from careerdesk.platform.storage.uploads import user_storage_key, user_upload_ro
 
 def _guest_cleanup_api():
     try:
-        from careerdesk.platform.auth.guest_cleanup import (
+        from careerdesk.features.auth.guest_cleanup import (
             audit_tenant_cleanup_coverage,
             purge_guest_workspace,
         )
@@ -121,7 +121,7 @@ def test_cleanup_audit_covers_every_tenant_table_in_current_schema(tmp_path):
 
 def test_expired_guest_sweep_claims_and_purges_abandoned_workspace(tmp_path):
     try:
-        from careerdesk.platform.auth.guest_cleanup import run_guest_cleanup_sweep
+        from careerdesk.features.auth.guest_cleanup import run_guest_cleanup_sweep
     except ImportError:
         pytest.fail("expired guest sweep is not implemented")
     from careerdesk.platform.auth.session_store import AuthSessionStore, init_auth_db
@@ -152,7 +152,7 @@ def test_expired_guest_sweep_claims_and_purges_abandoned_workspace(tmp_path):
 
 def test_purged_guest_tombstone_removes_late_job_writes_before_retiring(tmp_path):
     _, purge_guest_workspace = _guest_cleanup_api()
-    from careerdesk.platform.auth.guest_cleanup import run_guest_cleanup_sweep
+    from careerdesk.features.auth.guest_cleanup import run_guest_cleanup_sweep
     from careerdesk.platform.auth.session_store import AuthSessionStore, init_auth_db
 
     data_dir = tmp_path / "data"

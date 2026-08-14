@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Literal
 
 from ...agentic.memory import clear_conversation_history
-from ..database import read_connection, transaction
-from ..storage.uploads import remove_user_upload_root
-from .session_store import AuthSessionStore
+from ...platform.database import read_connection, transaction
+from ...platform.storage.uploads import remove_user_upload_root
+from ...platform.auth.session_store import AuthSessionStore
 
 
 TENANT_DELETE_ORDER = (

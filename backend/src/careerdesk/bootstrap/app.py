@@ -9,6 +9,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..core.config import get_settings
 from ..features.applications import api as applications_api
+from ..features.auth import api as auth_api
 from ..features.grill import api as grill_api
 from ..features.preferences import api as preferences_api
 from ..features.questions import api as questions_api
@@ -20,7 +21,6 @@ from ..orchestration.application_prep import api as application_prep_api
 from ..orchestration.maintenance import api as maintenance_api
 from ..orchestration.interview_generation import api as interview_generation_api
 from ..platform.database import DatabaseBusy
-from ..platform.auth import api as auth_api
 from ..platform.auth.login_throttle import LoginThrottle
 from ..platform.auth.session_gateway import SessionGatewayMiddleware
 from ..platform.auth.session_store import AuthSessionStore

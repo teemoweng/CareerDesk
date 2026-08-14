@@ -123,6 +123,16 @@ Both are one-time steps.
 
 ## 🔐 Privacy and Security
 
+### Private server deployment
+
+The repository-root `Dockerfile` builds the frontend and FastAPI backend into one container. Run one instance and mount persistent storage at `/app/data`; it contains SQLite databases, resumes, and uploads. Never place the live database on a sync drive or ephemeral filesystem.
+
+For a small personal deployment, set `APP_EMBEDDED_GATEWAY_USERNAME` and `APP_EMBEDDED_GATEWAY_PASSWORD` to enable CareerDesk's own login page and guest mode. The existing owner identity keeps using the same persistent business data. Use a unique password of at least 16 characters and also configure `APP_RUNTIME_MODE=server`, exact HTTPS host/origin allowlists, and `APP_GATEWAY_AUTH_SECRET` as shown in `.env.example`.
+
+The browser Cookie contains only an opaque random token. Server-side session digests and guest lifecycle records live in `APP_DATA_DIR/auth.db`, separate from the business database. Each guest receives an isolated temporary identity. Explicit exit revokes the session before deleting that guest's database rows and uploads; abandoned guest data is cleaned no later than 24 hours after its last activity. The login shell and authentication endpoints are public, while `/healthz` returns only fixed `ok` content for the hosting platform; every other API requires a valid session.
+
+Multi-user or organizational deployments should continue to use a separate identity gateway connected through `Remote-User` and `X-Gateway-Auth`, rather than sharing one embedded owner account.
+
 ### Privacy
 
 Your applications, résumés, interview notes, conversations, and generated artifacts stay on your computer. Only when you explicitly use an authorized external service is the material required for that operation sent to the LLM or other provider you configured. Strict offline mode can pause all in-app network capabilities.

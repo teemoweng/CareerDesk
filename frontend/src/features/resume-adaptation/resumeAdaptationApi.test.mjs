@@ -68,11 +68,11 @@ test("adaptation GET and input preview are bodyless no-store reads", async (cont
   assert.equal((await getResumeAdaptation(23, { signal: controller.signal })).state, "ready");
   assert.equal((await getResumeAdaptationInputPreview(23, { signal: controller.signal })).text, "完整抽取文本");
   assert.deepEqual(fetchArguments(fetchMock, 0), [
-    "/api/timeline/applications/23/resume-adaptation?locale=en",
+    "/api/timeline/applications/23/resume-adaptation?locale=zh-CN",
     { cache: "no-store", signal: controller.signal },
   ]);
   assert.deepEqual(fetchArguments(fetchMock, 1), [
-    "/api/timeline/applications/23/resume-adaptation/input-preview?locale=en",
+    "/api/timeline/applications/23/resume-adaptation/input-preview?locale=zh-CN",
     { cache: "no-store", signal: controller.signal },
   ]);
 });
@@ -104,7 +104,7 @@ test("adaptation POST always freezes output locale with the generation inputs", 
         expected_resume_id: 7,
         accept_no_research: true,
         accept_summarized: false,
-        output_locale: "en",
+        output_locale: "zh-CN",
       }),
       signal: controller.signal,
     },
@@ -119,7 +119,7 @@ test("adaptation POST always freezes output locale with the generation inputs", 
         expected_resume_id: null,
         accept_no_research: false,
         accept_summarized: false,
-        output_locale: "en",
+        output_locale: "zh-CN",
       }),
       signal: undefined,
     },
