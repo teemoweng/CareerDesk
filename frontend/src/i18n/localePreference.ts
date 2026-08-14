@@ -10,7 +10,7 @@ const LOCALE_EVENT = "careerdesk:locale-change";
 type LocaleSnapshot = Readonly<{ mode: LocaleMode; locale: UiLocale }>;
 type LocaleRuntime = Pick<Window, "localStorage" | "navigator" | "addEventListener" | "removeEventListener" | "dispatchEvent">;
 
-let snapshot: LocaleSnapshot = { mode: "system", locale: "en" };
+let snapshot: LocaleSnapshot = { mode: "zh-CN", locale: "zh-CN" };
 const listeners = new Set<() => void>();
 
 export function detectSystemLocale(language: string): UiLocale {
@@ -24,9 +24,9 @@ function resolveLocale(mode: LocaleMode, language: string): UiLocale {
 function readMode(storage: Pick<Storage, "getItem">): LocaleMode {
   try {
     const saved = storage.getItem(LOCALE_STORAGE_KEY);
-    return saved === "zh-CN" || saved === "en" || saved === "system" ? saved : "system";
+    return saved === "zh-CN" || saved === "en" || saved === "system" ? saved : "zh-CN";
   } catch {
-    return "system";
+    return "zh-CN";
   }
 }
 

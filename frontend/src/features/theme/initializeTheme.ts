@@ -31,7 +31,7 @@ export function saveThemePreference(
   }
 }
 
-/** Restore theme before React mounts, falling back to system preference without blocking. */
+/** Restore an explicit theme before React mounts; first use stays Warm Light. */
 export function initializeTheme(
   root: ThemeRoot = document.documentElement,
   runtime: ThemeRuntime = window,
@@ -43,11 +43,9 @@ export function initializeTheme(
     // Sandbox or privacy mode may block storage; continue with system preference.
   }
 
-  const prefersDark = typeof runtime.matchMedia === "function"
-    && runtime.matchMedia("(prefers-color-scheme: dark)").matches;
   const theme: Theme = saved === "cool"
     ? "cool"
-    : saved === "dark" || (saved !== "light" && prefersDark)
+    : saved === "dark"
       ? "dark"
       : "light";
 

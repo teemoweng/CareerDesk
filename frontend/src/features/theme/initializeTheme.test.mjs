@@ -67,6 +67,15 @@ test("a stored cool preference is restored independently of the system preferenc
   assert.equal(root.dataset.theme, "cool");
 });
 
+test("first use defaults to Warm Light even when the OS prefers dark", () => {
+  const root = { dataset: { theme: "dark" } };
+
+  assert.equal(initializeTheme(root, runtime(null, true)), "light");
+  assert.equal("theme" in root.dataset, false);
+  assert.equal(initializeTheme(root, runtime("invalid", true)), "light");
+  assert.equal("theme" in root.dataset, false);
+});
+
 test("the theme button cycles through light, cool, dark, and back to light", () => {
   assert.equal(nextTheme("light"), "cool");
   assert.equal(nextTheme("cool"), "dark");
@@ -149,15 +158,15 @@ test("every theme keeps text, actions, and semantic statuses at readable contras
   }
 });
 
-test("disabled storage falls back to the system preference", () => {
+test("disabled storage fails closed to Warm Light", () => {
   const root = { dataset: {} };
   const unavailableStorage = runtime(null, true);
   unavailableStorage.localStorage.getItem = () => {
     throw new Error("storage disabled");
   };
 
-  assert.equal(initializeTheme(root, unavailableStorage), "dark");
-  assert.equal(root.dataset.theme, "dark");
+  assert.equal(initializeTheme(root, unavailableStorage), "light");
+  assert.equal("theme" in root.dataset, false);
 });
 
 test("source index uses one render-blocking same-origin module and no inline script", () => {
