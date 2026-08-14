@@ -18,6 +18,7 @@ import { RouteContent } from "./RouteContent";
 import { APP_ROUTE_PATHS, canonicalKnownPathname } from "./routePaths";
 import { installLocaleSync } from "../i18n/localePreference";
 import { useT } from "../i18n/useT";
+import { GuestModeBar, OwnerLogoutButton } from "../features/auth/GuestModeBar";
 
 
 type IconName = "book" | "chat" | "flame" | "board" | "folder" | "sliders";
@@ -409,6 +410,9 @@ export function App() {
             ))}
           </nav>
         </div>
+        <div className={sidebarCollapsed ? "mt-3 flex justify-center" : "mt-3"}>
+          <OwnerLogoutButton compact={sidebarCollapsed} />
+        </div>
         <button
           type="button"
           onClick={toggleSidebar}
@@ -471,11 +475,13 @@ export function App() {
               </NavLink>
             ))}
           </nav>
+          <OwnerLogoutButton compact />
         </div>
       </header>
 
       <div className={`min-w-0 flex-1 ${isTimelineRoute ? "md:min-h-0" : ""}`}>
         <main className={`mx-auto ${mainWidth} px-4 py-6 md:px-8 md:py-9 ${isTimelineRoute ? "md:flex md:h-full md:min-h-0 md:flex-col md:overflow-y-auto" : ""}`}>
+          <GuestModeBar />
           <StorageDisclosure hidden={effectivePathname === APP_ROUTE_PATHS.settings} />
           <ModelSetupBanner hidden={effectivePathname === APP_ROUTE_PATHS.settings || effectivePathname === APP_ROUTE_PATHS.tutorial} />
           <MaintenanceBanner />

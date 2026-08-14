@@ -15,6 +15,7 @@ const sourceRootUrl = new URL("../", import.meta.url);
 const viteConfigUrl = new URL("../../vite.config.ts", import.meta.url);
 
 const pageOwners = [
+  ["auth", "LoginPage"],
   ["chat", "ChatPage"],
   ["grill", "GrillLabPage"],
   ["grill", "GrillPage"],

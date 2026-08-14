@@ -10,19 +10,14 @@ import {
 import { subscribeToAuthExpired } from "../../shared/api/authEvents.ts";
 import { AuthSessionProvider } from "./AuthSessionContext.tsx";
 import { authSessionReducer, initialAuthSessionState } from "./authSessionState.ts";
+import { LoginPage } from "./LoginPage.tsx";
+import { useT } from "../../i18n/useT.ts";
 
 function ConnectionScreen() {
+  const t = useT();
   return (
     <main className="grid min-h-screen place-items-center bg-surface px-6 text-ink">
-      <p className="text-sm text-ink-3">正在连接 CareerDesk…</p>
-    </main>
-  );
-}
-
-function AnonymousScreen() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-surface px-6 text-ink">
-      <p className="text-sm text-ink-3">请登录后继续。</p>
+      <p className="text-sm text-ink-3">{t("auth.connecting")}</p>
     </main>
   );
 }
@@ -103,7 +98,7 @@ export function AuthGate({
   const content = state.status === "checking"
     ? <ConnectionScreen />
     : state.status === "anonymous"
-      ? unauthenticated ?? <AnonymousScreen />
+      ? unauthenticated ?? <LoginPage />
       : children;
 
   return <AuthSessionProvider value={value}>{content}</AuthSessionProvider>;
