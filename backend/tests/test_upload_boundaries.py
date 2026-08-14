@@ -463,6 +463,20 @@ def test_user_upload_roots_do_not_reveal_or_share_identifiers(tmp_path):
     assert alice.parent == bob.parent
 
 
+def test_remove_user_upload_root_deletes_only_the_selected_user_directory(tmp_path):
+    from careerdesk.platform.storage.uploads import remove_user_upload_root
+
+    alice = user_upload_root(tmp_path, "chat", "alice@example.com")
+    bob = user_upload_root(tmp_path, "chat", "bob@example.com")
+    (alice / "alice.txt").write_text("alice", encoding="utf-8")
+    (bob / "bob.txt").write_text("bob", encoding="utf-8")
+
+    assert remove_user_upload_root(tmp_path, "chat", "alice@example.com") is True
+    assert not alice.exists()
+    assert (bob / "bob.txt").read_text(encoding="utf-8") == "bob"
+    assert remove_user_upload_root(tmp_path, "chat", "alice@example.com") is False
+
+
 @pytest.mark.parametrize("category", ["", ".", "..", " chat", "chat ", "a/b", r"a\b", "a\x00b"])
 def test_user_upload_root_requires_one_category_component(tmp_path, category):
     with pytest.raises(ValueError, match="非法上传目录"):

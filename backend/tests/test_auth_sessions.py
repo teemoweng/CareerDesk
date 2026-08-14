@@ -1,6 +1,6 @@
 import hashlib
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -52,3 +52,22 @@ def test_unknown_or_expired_owner_session_fails_closed(tmp_path):
         issued.token,
         now=datetime(2026, 8, 9, 8, 0, tzinfo=timezone.utc),
     ) is None
+
+
+def test_guest_activity_extends_expiry_and_expired_claim_revokes_session(tmp_path):
+    AuthSessionStore, init_auth_db = _session_store_api()
+    path = tmp_path / "auth.db"
+    init_auth_db(path)
+    store = AuthSessionStore(path)
+    start = datetime(2026, 8, 14, 8, 0, tzinfo=timezone.utc)
+
+    issued = store.issue_guest(now=start)
+
+    assert issued.principal.kind == "guest"
+    assert issued.principal.user_id.startswith("guest:")
+    assert store.resolve(issued.token, now=start + timedelta(hours=23)) == issued.principal
+    assert store.claim_expired_guests(now=start + timedelta(hours=25), limit=100) == []
+    assert store.claim_expired_guests(now=start + timedelta(hours=48), limit=100) == [
+        issued.principal.user_id
+    ]
+    assert store.resolve(issued.token, now=start + timedelta(hours=48)) is None

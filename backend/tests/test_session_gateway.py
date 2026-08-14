@@ -1,3 +1,4 @@
+import sqlite3
 import uuid
 
 from fastapi.testclient import TestClient
@@ -116,3 +117,53 @@ def test_owner_login_throttles_repeated_failures_without_leaking_account_state(m
         "用户名或密码不正确。"
     }
     assert responses[-1].json()["code"] == "login_throttled"
+
+
+def test_guest_entry_is_isolated_and_logout_purges_business_rows(monkeypatch, tmp_path):
+    _server_env(monkeypatch, tmp_path)
+    from careerdesk.bootstrap.app import create_app
+
+    try:
+        with TestClient(create_app(), base_url="https://careerdesk.example.com") as client:
+            entered = client.post("/api/auth/guest", headers=_trusted_write(), json={})
+            assert entered.status_code == 200
+            session = client.get("/api/auth/session")
+            created = client.post(
+                "/api/timeline/applications",
+                headers=_trusted_write(),
+                json={"company": "访客公司", "position": "访客岗位"},
+            )
+            with sqlite3.connect(tmp_path / "data" / "auth.db") as connection:
+                guest_user_id = connection.execute(
+                    "SELECT user_id FROM guest_workspaces"
+                ).fetchone()[0]
+            logged_out = client.post("/api/auth/logout", headers=_trusted_write())
+            after_logout = client.get("/api/timeline/board")
+        with sqlite3.connect(tmp_path / "data" / "careerdesk.db") as connection:
+            remaining = connection.execute(
+                "SELECT COUNT(*) FROM applications WHERE user_id = ?",
+                (guest_user_id,),
+            ).fetchone()[0]
+    finally:
+        get_settings.cache_clear()
+
+    assert entered.json() == {"authenticated": True, "kind": "guest"}
+    assert session.json() == {"authenticated": True, "kind": "guest"}
+    assert created.status_code == 201
+    assert logged_out.json() == {"authenticated": False, "cleanup": "purged"}
+    assert after_logout.status_code == 401
+    assert remaining == 0
+
+
+def test_embedded_session_lifespan_owns_guest_cleanup_task(monkeypatch, tmp_path):
+    _server_env(monkeypatch, tmp_path)
+    from careerdesk.bootstrap.app import create_app
+
+    app = create_app()
+    try:
+        with TestClient(app, base_url="https://careerdesk.example.com"):
+            cleanup_task = app.state.guest_cleanup_task
+            assert cleanup_task.done() is False
+        assert cleanup_task.done() is True
+    finally:
+        get_settings.cache_clear()

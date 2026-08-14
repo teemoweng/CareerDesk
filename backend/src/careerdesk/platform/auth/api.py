@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ...auth import current_user_id
 from ...core.config import get_settings
 from ..http.problem_details import problem_response
+from .guest_cleanup import purge_guest_workspace
 from .login_throttle import LoginThrottle
 from .models import SessionPrincipal
 from .session_gateway import SESSION_COOKIE_NAME
@@ -119,6 +120,32 @@ def login(payload: LoginRequest, request: Request) -> JSONResponse:
     return response
 
 
+@router.post("/guest", response_model=AuthSessionResponse, response_model_exclude_none=True)
+def enter_guest(request: Request) -> JSONResponse:
+    settings = get_settings()
+    store = getattr(request.app.state, "auth_session_store", None)
+    if not _embedded_enabled(request) or store is None:
+        return problem_response(
+            request.scope,
+            status_code=404,
+            detail="guest mode is not enabled",
+            code="guest_mode_disabled",
+        )
+    issued = store.issue_guest()
+    response = JSONResponse(
+        AuthSessionResponse(authenticated=True, kind="guest").model_dump(exclude_none=True),
+    )
+    response.set_cookie(
+        SESSION_COOKIE_NAME,
+        issued.token,
+        path="/",
+        secure=settings.runtime_mode == "server",
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
 @router.post("/logout", response_model=AuthSessionResponse)
 def logout(request: Request) -> JSONResponse:
     principal = _principal(request)
@@ -131,9 +158,21 @@ def logout(request: Request) -> JSONResponse:
             code="authentication_required",
         )
     token = request.cookies.get(SESSION_COOKIE_NAME, "")
-    store.revoke(token)
+    cleanup: Literal["purged", "pending"] | None = None
+    if principal.kind == "guest":
+        result = purge_guest_workspace(
+            db_path=get_settings().db_path,
+            data_dir=get_settings().data_dir,
+            auth_store=store,
+            user_id=principal.user_id,
+        )
+        cleanup = result.status
+    else:
+        store.revoke(token)
     response = JSONResponse(
-        AuthSessionResponse(authenticated=False).model_dump(),
+        AuthSessionResponse(authenticated=False, cleanup=cleanup).model_dump(
+            exclude_none=principal.kind == "guest"
+        ),
     )
     response.delete_cookie(
         SESSION_COOKIE_NAME,

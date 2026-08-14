@@ -1,12 +1,14 @@
 """Upload storage boundary for user isolation, chunk limits, and failure cleanup."""
 
 from hashlib import sha256
+import os
+import stat
 from pathlib import Path
 from time import time
 from typing import BinaryIO
 from uuid import uuid4
 
-from .private import ensure_private_directory, open_private_binary_exclusive
+from .private import UnsafeManagedPath, ensure_private_directory, open_private_binary_exclusive
 
 
 COPY_CHUNK_BYTES = 1024 * 1024
@@ -36,6 +38,34 @@ def user_upload_root(data_dir: str | Path, category: str, user_id: str) -> Path:
     uploads = ensure_private_directory(root / "uploads")
     category_root = ensure_private_directory(uploads / category)
     return ensure_private_directory(category_root / user_storage_key(user_id))
+
+
+def remove_user_upload_root(data_dir: str | Path, category: str, user_id: str) -> bool:
+    """Remove one flat user upload directory without creating or following any path."""
+    if (not category or category != category.strip() or category in (".", "..")
+            or "/" in category or "\\" in category
+            or any(ord(character) < 32 for character in category)):
+        raise ValueError("非法上传目录")
+    root = Path(data_dir).expanduser().resolve(strict=False)
+    uploads = root / "uploads"
+    category_root = uploads / category
+    user_root = category_root / user_storage_key(user_id)
+    for directory in (uploads, category_root, user_root):
+        try:
+            info = directory.lstat()
+        except FileNotFoundError:
+            return False
+        if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+            raise UnsafeManagedPath(f"上传清理路径不是安全目录：{directory}")
+    with os.scandir(user_root) as entries:
+        for entry in entries:
+            path = Path(entry.path)
+            info = entry.stat(follow_symlinks=False)
+            if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+                raise UnsafeManagedPath(f"访客上传目录包含非普通文件：{path}")
+            path.unlink()
+    user_root.rmdir()
+    return True
 
 
 def copy_limited(source: BinaryIO, destination: Path, max_bytes: int) -> int:
