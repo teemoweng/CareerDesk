@@ -42,6 +42,11 @@ async def lifespan(app: FastAPI):
 
     # Lock before database/recovery so a second process cannot misclassify live work.
         harden_managed_data_tree(settings.data_dir)
+        auth_store = getattr(app.state, "auth_session_store", None)
+        if auth_store is not None:
+            from ..platform.auth.session_store import init_auth_db
+
+            init_auth_db(auth_store.path)
         trace_path = Path(settings.trace_path)
         maintain_trace_files(trace_path)
         init_db(settings.db_path)

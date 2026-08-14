@@ -338,6 +338,11 @@ class Settings(BaseSettings):
         return str(Path(self.data_dir) / "careerdesk.db")
 
     @property
+    def auth_db_path(self) -> str:
+        """Return the operational browser-session database path."""
+        return str(Path(self.data_dir) / "auth.db")
+
+    @property
     def trace_path(self) -> str:
         """Bounded metadata trace path outside the business-data backup root."""
         if self.log_dir is None:  # pragma: no cover - post validation always resolves it

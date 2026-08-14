@@ -20,8 +20,11 @@ from ..orchestration.application_prep import api as application_prep_api
 from ..orchestration.maintenance import api as maintenance_api
 from ..orchestration.interview_generation import api as interview_generation_api
 from ..platform.database import DatabaseBusy
+from ..platform.auth import api as auth_api
+from ..platform.auth.login_throttle import LoginThrottle
+from ..platform.auth.session_gateway import SessionGatewayMiddleware
+from ..platform.auth.session_store import AuthSessionStore
 from ..platform.http.request_limits import RequestBodyLimitMiddleware
-from ..platform.http.embedded_gateway import EmbeddedBasicAuthGatewayMiddleware
 from ..platform.http.request_trust import (RequestTrustMiddleware,
                                            WRITE_REQUEST_HEADER,
                                            WRITE_REQUEST_VALUE)
@@ -113,6 +116,15 @@ def create_app(*, instance_lock: InstanceLock | None = None) -> FastAPI:
         openapi_url="/openapi.json" if settings.debug else None,
     )
     install_problem_details_handlers(app)
+    embedded_session_enabled = (
+        settings.embedded_gateway_username is not None
+        and settings.embedded_gateway_password is not None
+        and settings.gateway_auth_secret is not None
+    )
+    app.state.embedded_session_enabled = embedded_session_enabled
+    if embedded_session_enabled:
+        app.state.auth_session_store = AuthSessionStore(settings.auth_db_path)
+        app.state.login_throttle = LoginThrottle()
 
     @app.exception_handler(DatabaseBusy)
     async def database_busy(request: Request, error: DatabaseBusy):
@@ -178,15 +190,10 @@ def create_app(*, instance_lock: InstanceLock | None = None) -> FastAPI:
         runtime_mode=settings.runtime_mode,
         allowed_origins=settings.allowed_origin_list,
     )
-    if (
-        settings.embedded_gateway_username is not None
-        and settings.embedded_gateway_password is not None
-        and settings.gateway_auth_secret is not None
-    ):
+    if embedded_session_enabled:
         app.add_middleware(
-            EmbeddedBasicAuthGatewayMiddleware,
-            username=settings.embedded_gateway_username,
-            password=settings.embedded_gateway_password.get_secret_value(),
+            SessionGatewayMiddleware,
+            store=app.state.auth_session_store,
             gateway_secret=settings.gateway_auth_secret.get_secret_value(),
         )
 # Later middleware wraps earlier layers: validate host/origin before reading large bodies.
@@ -203,6 +210,7 @@ def create_app(*, instance_lock: InstanceLock | None = None) -> FastAPI:
     )
 # The outermost layer assigns request IDs to success and every early rejection.
     app.add_middleware(RequestIdMiddleware)
+    app.include_router(auth_api.router)
     app.include_router(assistant_router)
     app.include_router(applications_api.router)
     app.include_router(application_prep_api.router)
